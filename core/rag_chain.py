@@ -46,13 +46,14 @@ generation_model = genai.GenerativeModel(settings.GENERATION_MODEL_NAME)
 
 
 
+
 def _build_grounded_prompt(
     question: str,
     retrieved_chunks: list[str],
     metadatas: list[dict],
     conversation_history: list[dict] | None = None,
 ) -> str:
-    """Build a grounded prompt with optional conversation history."""
+    """Build a grounded prompt with document-wise summarization support."""
 
     context_sections = []
 
@@ -60,10 +61,12 @@ def _build_grounded_prompt(
         zip(retrieved_chunks, metadatas), start=1
     ):
         filename = _display_filename(meta)
+        document_id = meta.get("document_id", "Unknown")
         page = meta.get("page", "Unknown")
 
         context_sections.append(
-            f"[Source {i}: {filename}, Page {page}]\n{chunk}"
+            f"[Source {i}: Document ID: {document_id} | "
+            f"Filename: {filename} | Page: {page}]\n{chunk}"
         )
 
     context_block = "\n\n".join(context_sections)
@@ -78,23 +81,43 @@ def _build_grounded_prompt(
 
     prompt = f"""You are an enterprise document question-answering assistant.
 
-Your task is to answer the user's question using the provided document excerpts.
+Your task is to answer the user's question using ONLY the provided document excerpts.
 
 CONVERSATION HISTORY:
 {history_block}
 
 INSTRUCTIONS:
-1. Carefully read ALL the provided document excerpts.
-2. Use conversation history to understand follow-up questions and references such as "it", "that", or "explain more".
-3. Treat the latest user question as the question you must answer.
-4. Conversation history provides context only. Do not treat previous assistant answers as verified facts.
-5. Ground factual answers ONLY in the current document excerpts.
-6. Combine relevant information from multiple excerpts when necessary.
-7. Do not use outside knowledge or invent facts.
-8. Cite supporting information using this exact format: (Source: filename, Page: X).
-9. If only part of the question can be answered, answer that part and clearly mention what information is missing.
-10. Only refuse if the excerpts genuinely contain no information relevant to the question.
-11. Use clear headings or bullet points when helpful.
+1. Carefully examine ALL provided document excerpts.
+2. Use conversation history to understand follow-up questions.
+3. Treat the latest user question as the main question.
+4. Conversation history is context only, not verified evidence.
+5. Ground all factual claims ONLY in the provided excerpts.
+6. Never use outside knowledge or invent missing information.
+7. Identify documents using their Document ID, not filename alone.
+8. Documents with identical filenames but different Document IDs
+   must be treated as separate documents.
+9. For document summarization requests:
+   - Create a separate section for EVERY distinct Document ID.
+   - Use the original filename as the section heading.
+   - If filenames are identical, distinguish them as
+     "First upload", "Second upload", etc.
+   - Summarize the key points of each document independently.
+   - Include relevant details from ALL available chunks of that document.
+   - Cite supporting information using this exact format:
+     (Source: filename, Page: X).
+   - Do not merge two documents just because their filenames match.
+   - If a document has insufficient readable content, clearly say so.
+10. After individual document summaries, provide an
+    "Overall Combined Overview" section.
+11. For normal questions, provide a direct answer and cite
+    the relevant documents and pages.
+12. If information is missing, clearly mention what is missing.
+13. Never claim that a document was analyzed if its excerpts
+    do not contain usable information.
+14. Use clear headings and bullet points.
+15. Document IDs are internal identifiers.
+    Never display Document IDs in the final answer.
+    Use them only to distinguish documents internally.
 
 DOCUMENT EXCERPTS:
 {context_block}
@@ -110,6 +133,7 @@ GROUNDED ANSWER:"""
 REFUSAL_TEXT = "I don't have enough information in the provided documents to answer this."
 
 
+
 def answer_question(
     question: str,
     user_id: int,
@@ -117,36 +141,69 @@ def answer_question(
     document_ids: list[str] | None = None,
 ) -> dict:
     """
-    Full RAG pipeline, scoped to one user's documents:
-    embed question -> retrieve THIS user's chunks -> grounded answer.
+    Full RAG pipeline:
+    - Summarization: retrieve all chunks from scoped documents.
+    - Normal questions: use semantic top-K retrieval.
     """
-    # Query-optimized embedding (task_type="retrieval_query").
-    query_vector = embed_query(question)
 
-    # Retrieval is filtered to the caller's own chunks only.
-    results = vector_store.query(
-    query_vector,
-    user_id=user_id,
-    document_ids=document_ids,
+    # Identify document summarization requests.
+    summary_keywords = (
+        "summarize",
+        "summary",
+        "summarise",
+        "key points",
+        "main points",
+        "overview of my documents",
     )
 
-    retrieved_chunks = results["documents"][0]
-    # Evaluate retrieval quality
+    is_summarization = any(
+        keyword in question.lower()
+        for keyword in summary_keywords
+    )
+
+    if is_summarization:
+        print("[RAG] Summarization mode: retrieving all document chunks.", flush=True)
+
+        results = vector_store.get_document_chunks(
+            user_id=user_id,
+            document_ids=document_ids,
+        )
+
+        retrieved_chunks = results.get("documents") or []
+        retrieved_metadatas = results.get("metadatas") or []
+
+    else:
+        print("[RAG] Normal semantic retrieval mode.", flush=True)
+
+        query_vector = embed_query(question)
+
+        results = vector_store.query(
+            query_vector,
+            user_id=user_id,
+            document_ids=document_ids,
+        )
+
+        retrieved_chunks = results["documents"][0]
+        retrieved_metadatas = results["metadatas"][0]
+
     print("\n========== RAG DEBUG ==========")
     print("User ID:", user_id)
+    print("Summarization:", is_summarization)
     print("Retrieved chunks:", len(retrieved_chunks))
-    print("Retrieved metadata:", results["metadatas"][0])
-    print("Retrieved distances:", results.get("distances", [[]])[0])
-    print("First retrieved chunk:", retrieved_chunks[0][:500] if retrieved_chunks else "NONE")
+    print("Retrieved metadata:", retrieved_metadatas)
+    print(
+        "First retrieved chunk:",
+        retrieved_chunks[0][:500] if retrieved_chunks else "NONE"
+    )
     print("================================\n")
-    retrieved_metadatas = results["metadatas"][0]
 
-    # This user hasn't uploaded anything (or has no matching chunks).
     if not retrieved_chunks:
         return {
             "answer": "No documents found. Please upload a document first.",
             "sources": [],
         }
+
+    print("[RAG] Building prompt...", flush=True)
 
     prompt = _build_grounded_prompt(
         question,
@@ -154,20 +211,18 @@ def answer_question(
         retrieved_metadatas,
         conversation_history,
     )
+
+    print("[RAG] Prompt built. Calling Gemini...", flush=True)
+
     response = generation_model.generate_content(prompt)
+
+    print("[RAG] Gemini response received.", flush=True)
+
     response_text = response.text.strip()
 
-    # No sources on a refusal (retrieved chunks weren't actually used).
     if response_text == REFUSAL_TEXT:
         return {"answer": response_text, "sources": []}
 
-    # Return only source + page. Internal fields like user_id must
-    # never leak into API responses.
-    
-    
-   
-    
-    # Extract all page citations from Gemini's answer.
     citations = re.findall(
         r"\(Source:\s*(.+?)\)",
         response_text,
@@ -185,6 +240,7 @@ def answer_question(
             continue
 
         filename = filename_match.group(1).strip()
+
         page_numbers = re.findall(
             r"Page\s+(\d+)",
             citation,
@@ -193,11 +249,13 @@ def answer_question(
         for page_number in page_numbers:
             cited_pages.add((filename, int(page_number)))
 
-    # Return only cited sources, avoiding duplicate pages.
     sources = []
     seen_sources = set()
 
-    for chunk, metadata in zip(retrieved_chunks, retrieved_metadatas):
+    for chunk, metadata in zip(
+        retrieved_chunks,
+        retrieved_metadatas,
+    ):
         filename = _display_filename(metadata)
         page = metadata.get("page")
         source_key = (filename, page)
@@ -211,6 +269,12 @@ def answer_question(
             seen_sources.add(source_key)
 
     print("CITED PAGES:", cited_pages)
-    print("RETURNED SOURCES:", [(s["source"], s["page"]) for s in sources])
+    print(
+        "RETURNED SOURCES:",
+        [(s["source"], s["page"]) for s in sources]
+    )
 
-    return {"answer": response_text, "sources": sources}
+    return {
+        "answer": response_text,
+        "sources": sources,
+    }
