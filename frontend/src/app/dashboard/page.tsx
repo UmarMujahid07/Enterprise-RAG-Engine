@@ -147,6 +147,12 @@ export default function Home() {
                 return;
             }
 
+            // Remove deleted document from current selection
+            setSelectedDocumentIds((previous) =>
+                previous.filter((id) => id !== documentId)
+            );
+
+            // Refresh document list
             await loadDocuments(token);
 
             alert("Document deleted successfully!");
@@ -232,36 +238,70 @@ export default function Home() {
         setQueryError("");
 
         try {
-            const response = await fetch(
-                `${API_URL}/conversations/${id}`,
-                {
+            // Fetch conversation and current documents
+            const [conversationResponse, documentsResponse] = await Promise.all([
+                fetch(`${API_URL}/conversations/${id}`, {
                     headers: {
                         Authorization: `Bearer ${token}`,
                     },
-                }
-            );
+                }),
+                fetch(`${API_URL}/documents`, {
+                    headers: {
+                        Authorization: `Bearer ${token}`,
+                    },
+                }),
+            ]);
 
-            const data = await response.json();
+            const data = await conversationResponse.json();
+            const documentsData = await documentsResponse.json();
 
-            if (!response.ok) {
+            if (!conversationResponse.ok) {
+                setQueryError(data.detail || "Could not load conversation.");
+                return;
+            }
+
+            if (!documentsResponse.ok) {
                 setQueryError(
-                    data.detail || "Could not load conversation."
+                    documentsData.detail || "Could not load documents."
                 );
                 return;
             }
 
+            const currentDocuments: DocumentItem[] = Array.isArray(documentsData)
+                ? documentsData
+                : [];
+
+            setDocuments(currentDocuments);
+            setDocumentCount(currentDocuments.length);
+
+            const availableIds = new Set(
+                currentDocuments.map((document) => document.id)
+            );
+
+            const savedIds: string[] = Array.isArray(data.document_ids)
+                ? data.document_ids
+                : [];
+
+            const validSelectedIds = savedIds.filter((documentId) =>
+                availableIds.has(documentId)
+            );
+
+            const restoredMode =
+                data.retrieval_mode === "document_specific"
+                    ? "document_specific"
+                    : "all_documents";
+
             setConversationId(data.id);
             setMessages(data.messages || []);
             setQuestion("");
-
-            // Restore saved document scope
-            setRetrievalMode(
-                data.retrieval_mode || "all_documents"
-            );
+            setRetrievalMode(restoredMode);
 
             setSelectedDocumentIds(
-                data.document_ids || []
+                restoredMode === "document_specific"
+                    ? validSelectedIds
+                    : []
             );
+
         } catch {
             setQueryError("Could not connect to the backend.");
         } finally {
@@ -445,228 +485,260 @@ export default function Home() {
 
 
 
-    const handleAskQuestion = async () => {
-        const currentQuestion = question.trim();
-        const currentFile = chatFile;
+    
+const handleAskQuestion = async () => {
+    const currentQuestion = question.trim();
+    const currentFile = chatFile;
 
-        if ((!currentQuestion && !currentFile) || asking) return;
+    if ((!currentQuestion && !currentFile) || asking) return;
 
-        const token = localStorage.getItem("rag_access_token");
+    const token = localStorage.getItem("rag_access_token");
 
-        if (!token) {
-            router.replace("/login");
+    if (!token) {
+        router.replace("/login");
+        return;
+    }
+
+    if (currentFile) {
+        const isPdf =
+            currentFile.type === "application/pdf" ||
+            currentFile.name.toLowerCase().endsWith(".pdf");
+
+        if (!isPdf) {
+            setQueryError("Please select a valid PDF file.");
             return;
         }
 
-        // Validate attached PDF
+        if (currentFile.size > 10 * 1024 * 1024) {
+            setQueryError("The PDF must be smaller than 10 MB.");
+            return;
+        }
+    }
+
+    if (
+        retrievalMode === "document_specific" &&
+        selectedDocumentIds.length === 0 &&
+        !currentFile
+    ) {
+        setQueryError("Please select at least one document.");
+        return;
+    }
+
+    const previousMessages = messages;
+
+    setAsking(true);
+    setQueryError("");
+    setQuestion("");
+
+    if (currentQuestion) {
+        const temporaryUserMessage: ChatMessage = {
+            id: Date.now(),
+            role: "user",
+            content: currentQuestion,
+        };
+
+        setMessages((previous) => [...previous, temporaryUserMessage]);
+    }
+
+    try {
+        let uploadedDocumentId: string | null = null;
+
+        // STEP 1: Upload PDF if attached
         if (currentFile) {
-            const isPdf =
-                currentFile.type === "application/pdf" ||
-                currentFile.name.toLowerCase().endsWith(".pdf");
+            setUploading(true);
 
-            if (!isPdf) {
-                setQueryError("Please select a valid PDF file.");
-                return;
-            }
+            const formData = new FormData();
+            formData.append("file", currentFile);
 
-            if (currentFile.size > 10 * 1024 * 1024) {
-                setQueryError("The PDF must be smaller than 10 MB.");
-                return;
-            }
-        }
-
-        const previousMessages = messages;
-
-        setAsking(true);
-        setQueryError("");
-        setQuestion("");
-
-        // Add user message only when a question exists
-        if (currentQuestion) {
-            const temporaryUserMessage: ChatMessage = {
-                id: Date.now(),
-                role: "user",
-                content: currentQuestion,
-            };
-
-            setMessages((previous) => [
-                ...previous,
-                temporaryUserMessage,
-            ]);
-        }
-
-        try {
-            // STEP 1: Upload PDF if attached
-            if (currentFile) {
-                setUploading(true);
-
-                const formData = new FormData();
-                formData.append("file", currentFile);
-
-                const uploadResponse = await fetch(
-                    `${API_URL}/upload-pdf`,
-                    {
-                        method: "POST",
-                        headers: {
-                            Authorization: `Bearer ${token}`,
-                        },
-                        body: formData,
-                    }
-                );
-
-                const uploadResult = await uploadResponse
-                    .json()
-                    .catch(() => ({}));
-
-                if (!uploadResponse.ok) {
-                    setMessages(previousMessages);
-                    setQuestion(currentQuestion);
-
-                    setQueryError(
-                        uploadResult.detail || "PDF upload failed."
-                    );
-                    return;
-                }
-
-                await loadDocuments(token);
-
-                // Clear attachment after successful upload
-                setChatFile(null);
-
-                if (chatFileInputRef.current) {
-                    chatFileInputRef.current.value = "";
-                }
-
-                // STEP 2: PDF only - create and activate conversation
-                if (!currentQuestion) {
-                    const conversationResponse = await fetch(
-                        `${API_URL}/conversations`,
-                        {
-                            method: "POST",
-                            headers: {
-                                Authorization: `Bearer ${token}`,
-                                "Content-Type": "application/json",
-                            },
-                            body: JSON.stringify({
-                                title: currentFile.name,
-                                initial_message: `PDF "${currentFile.name}" has been uploaded and indexed successfully. You can now ask questions about this document.`,
-                                retrieval_mode: retrievalMode,
-                                document_ids:
-                                    retrievalMode === "document_specific"
-                                        ? [...new Set([...selectedDocumentIds, uploadResult.document_id])]
-                                        : [],
-                            })
-                        }
-                    );
-
-                    const conversationResult =
-                        await conversationResponse.json();
-
-                    if (!conversationResponse.ok) {
-                        throw new Error(
-                            conversationResult.detail ||
-                            "Could not create conversation."
-                        );
-                    }
-
-                    const newConversationId = conversationResult.id;
-
-                    setConversationId(newConversationId);
-
-                    const confirmationMessage: ChatMessage = {
-                        id: Date.now() + 1,
-                        role: "assistant",
-                        content: `**${currentFile.name}** has been uploaded and indexed successfully. You can now ask questions about this document.`,
-                    };
-
-                    setMessages([confirmationMessage]);
-
-                    await loadConversations();
-
-                    setUploadMessage(
-                        "PDF uploaded successfully! Your chat is ready."
-                    );
-
-                    return;
-                }
-            }
-
-            setUploading(false);
-
-            // STEP 3: Ask question
-            const response = await fetch(
-                `${API_URL}/query`,
+            const uploadResponse = await fetch(
+                `${API_URL}/upload-pdf`,
                 {
                     method: "POST",
                     headers: {
                         Authorization: `Bearer ${token}`,
-                        "Content-Type": "application/json",
                     },
-                    body: JSON.stringify({
-                        question: currentQuestion,
-                        conversation_id: conversationId,
-                        retrieval_mode: retrievalMode,
-                        document_ids:
-                            retrievalMode === "document_specific"
-                                ? selectedDocumentIds
-                                : [],
-                    }),
+                    body: formData,
                 }
             );
 
-            const result = await response.json();
+            const uploadResult = await uploadResponse
+                .json()
+                .catch(() => ({}));
 
-            if (!response.ok) {
+            if (!uploadResponse.ok) {
                 setMessages(previousMessages);
                 setQuestion(currentQuestion);
-
-                setQueryError(
-                    result.detail ||
-                    "Something went wrong while processing your question."
-                );
+                setQueryError(uploadResult.detail || "PDF upload failed.");
                 return;
             }
 
-            if (!result.conversation_id) {
+            if (!uploadResult.document_id) {
                 throw new Error(
-                    "Backend did not return conversation_id."
+                    "Upload succeeded but document ID was not returned."
                 );
             }
 
-            // STEP 4: Display AI response
-            const assistantMessage: ChatMessage = {
-                id: Date.now() + 1,
-                role: "assistant",
-                content: result.answer || "",
-                sources: result.sources || [],
-            };
+            uploadedDocumentId = uploadResult.document_id;
 
-            setConversationId(result.conversation_id);
+            await loadDocuments(token);
 
-            setMessages((previous) => [
-                ...previous,
-                assistantMessage,
-            ]);
+            setChatFile(null);
 
-            await loadConversations();
+            if (chatFileInputRef.current) {
+                chatFileInputRef.current.value = "";
+            }
 
-        } catch (error) {
-            console.error("Request failed:", error);
+            // STEP 2: PDF only - create conversation
+            if (!currentQuestion) {
+                const newSelectedIds: string[] =
+                    retrievalMode === "document_specific" && uploadedDocumentId
+                        ? [...new Set([
+                            ...selectedDocumentIds,
+                            uploadedDocumentId,
+                        ])]
+                        : retrievalMode === "document_specific"
+                            ? [...selectedDocumentIds]
+                            : [];
 
+                const conversationResponse = await fetch(
+                    `${API_URL}/conversations`,
+                    {
+                        method: "POST",
+                        headers: {
+                            Authorization: `Bearer ${token}`,
+                            "Content-Type": "application/json",
+                        },
+                        body: JSON.stringify({
+                            title: currentFile.name,
+                            initial_message: `PDF "${currentFile.name}" has been uploaded and indexed successfully. You can now ask questions about this document.`,
+                            retrieval_mode: retrievalMode,
+                            document_ids: newSelectedIds,
+                        }),
+                    }
+                );
+
+                const conversationResult =
+                    await conversationResponse.json();
+
+                if (!conversationResponse.ok) {
+                    throw new Error(
+                        conversationResult.detail ||
+                        "Could not create conversation."
+                    );
+                }
+
+                setConversationId(conversationResult.id);
+                setSelectedDocumentIds(newSelectedIds);
+
+                const confirmationMessage: ChatMessage = {
+                    id: Date.now() + 1,
+                    role: "assistant",
+                    content: `**${currentFile.name}** has been uploaded and indexed successfully. You can now ask questions about this document.`,
+                };
+
+                setMessages([confirmationMessage]);
+
+                await loadConversations();
+
+                setUploadMessage(
+                    "PDF uploaded successfully! Your chat is ready."
+                );
+
+                return;
+            }
+        }
+
+        setUploading(false);
+
+        // STEP 3: Prepare latest retrieval scope
+        const effectiveDocumentIds =
+            retrievalMode === "document_specific"
+                ? [...new Set([
+                    ...selectedDocumentIds,
+                    ...(uploadedDocumentId ? [uploadedDocumentId] : []),
+                ])]
+                : [];
+
+        if (
+            retrievalMode === "document_specific" &&
+            effectiveDocumentIds.length === 0
+        ) {
             setMessages(previousMessages);
             setQuestion(currentQuestion);
-
-            setQueryError(
-                error instanceof Error
-                    ? error.message
-                    : "Could not complete your request. Please check your backend connection."
-            );
-
-        } finally {
-            setUploading(false);
-            setAsking(false);
+            setQueryError("Please select at least one document.");
+            return;
         }
-    };
+
+        // STEP 4: Ask question
+        const response = await fetch(`${API_URL}/query`, {
+            method: "POST",
+            headers: {
+                Authorization: `Bearer ${token}`,
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+                question: currentQuestion,
+                conversation_id: conversationId,
+                retrieval_mode: retrievalMode,
+                document_ids: effectiveDocumentIds,
+            }),
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            setMessages(previousMessages);
+            setQuestion(currentQuestion);
+            setQueryError(
+                result.detail ||
+                "Something went wrong while processing your question."
+            );
+            return;
+        }
+
+        if (!result.conversation_id) {
+            throw new Error("Backend did not return conversation_id.");
+        }
+
+        if (retrievalMode === "document_specific") {
+            setSelectedDocumentIds(effectiveDocumentIds);
+        }
+
+        // STEP 5: Display AI response
+        const assistantMessage: ChatMessage = {
+            id: Date.now() + 1,
+            role: "assistant",
+            content: result.answer || "",
+            sources: result.sources || [],
+        };
+
+        setConversationId(result.conversation_id);
+
+        setMessages((previous) => [
+            ...previous,
+            assistantMessage,
+        ]);
+
+        await loadConversations();
+
+    } catch (error) {
+        console.error("Request failed:", error);
+
+        setMessages(previousMessages);
+        setQuestion(currentQuestion);
+
+        setQueryError(
+            error instanceof Error
+                ? error.message
+                : "Could not complete your request. Please check your backend connection."
+        );
+
+    } finally {
+        setUploading(false);
+        setAsking(false);
+    }
+};
+
 
 
 
@@ -1164,77 +1236,108 @@ export default function Home() {
                         </div>
 
 
-                        {/* DOCUMENT RETRIEVAL MODE */}
 
+                        {/* DOCUMENT RETRIEVAL SCOPE */}
                         <div className="retrieval-scope">
-                            <label htmlFor="retrieval-mode">
-                                Chat mode
-                            </label>
+                            <div className="retrieval-header">
+                                <div>
+                                    <h3>Knowledge sources</h3>
+                                    <p>Choose which documents the AI should search.</p>
+                                </div>
+                                <span className="retrieval-count">
+                                    {retrievalMode === "all_documents"
+                                        ? `${documents.length} documents`
+                                        : `${selectedDocumentIds.length} selected`}
+                                </span>
+                            </div>
 
-                            <select
-                                id="retrieval-mode"
-                                value={retrievalMode}
-                                onChange={(event) => {
-                                    const mode = event.target.value as
-                                        | "all_documents"
-                                        | "document_specific";
-
-                                    setRetrievalMode(mode);
-
-                                    if (mode === "all_documents") {
+                            <div className="retrieval-modes">
+                                <button
+                                    type="button"
+                                    className={`retrieval-mode-card ${retrievalMode === "all_documents" ? "active" : ""
+                                        }`}
+                                    onClick={() => {
+                                        setRetrievalMode("all_documents");
                                         setSelectedDocumentIds([]);
-                                    }
-                                }}
-                                disabled={
-                                    conversationId !== null ||
-                                    asking ||
-                                    loadingHistory
-                                }
-                            >
-                                <option value="all_documents">
-                                    Chat with all my documents
-                                </option>
+                                    }}
+                                    disabled={asking || loadingHistory}
+                                >
+                                    <span className="mode-icon">▤</span>
+                                    <span className="mode-details">
+                                        <strong>All documents</strong>
+                                        <small>Search across your entire library</small>
+                                    </span>
+                                    <span className="mode-radio">
+                                        {retrievalMode === "all_documents" ? "✓" : ""}
+                                    </span>
+                                </button>
 
-                                <option value="document_specific">
-                                    Chat with specific documents
-                                </option>
-                            </select>
+                                <button
+                                    type="button"
+                                    className={`retrieval-mode-card ${retrievalMode === "document_specific" ? "active" : ""
+                                        }`}
+                                    onClick={() => setRetrievalMode("document_specific")}
+                                    disabled={ asking || loadingHistory}
+                                >
+                                    <span className="mode-icon">◫</span>
+                                    <span className="mode-details">
+                                        <strong>Specific documents</strong>
+                                        <small>Choose only the files you need</small>
+                                    </span>
+                                    <span className="mode-radio">
+                                        {retrievalMode === "document_specific" ? "✓" : ""}
+                                    </span>
+                                </button>
+                            </div>
 
-                            {retrievalMode === "all_documents" ? (
-                                <p>Working with: All documents</p>
-                            ) : (
-                                <>
-                                    <p>
-                                        Working with: {selectedDocumentIds.length} selected documents
-                                    </p>
-
-                                    <div className="retrieval-document-list">
-                                        {documents.map((document) => (
-                                            <label key={document.id}>
-                                                <input
-                                                    type="checkbox"
-                                                    checked={selectedDocumentIds.includes(document.id)}
-                                                    onChange={() =>
-                                                        toggleDocumentSelection(document.id)
-                                                    }
-                                                    disabled={
-                                                        conversationId !== null ||
-                                                        asking ||
-                                                        loadingHistory
-                                                    }
-                                                />
-
-                                                {document.filename}
-                                            </label>
-                                        ))}
+                            {retrievalMode === "document_specific" && (
+                                <div className="document-picker">
+                                    <div className="document-picker-heading">
+                                        <strong>Select documents</strong>
+                                        <span>{selectedDocumentIds.length} of {documents.length}</span>
                                     </div>
 
-                                    {documents.length === 0 && (
-                                        <p>Upload a PDF before selecting documents.</p>
+                                    {documents.length > 0 ? (
+                                        <div className="document-picker-list">
+                                            {documents.map((document) => (
+                                                <label
+                                                    className={`document-picker-item ${selectedDocumentIds.includes(document.id)
+                                                            ? "selected"
+                                                            : ""
+                                                        }`}
+                                                    key={document.id}
+                                                >
+                                                    <input
+                                                        type="checkbox"
+                                                        checked={selectedDocumentIds.includes(document.id)}
+                                                        onChange={() => toggleDocumentSelection(document.id)}
+                                                        disabled={asking || loadingHistory}
+                                                    />
+
+                                                    <span className="document-picker-icon">PDF</span>
+
+                                                    <span className="document-picker-info">
+                                                        <strong>{document.filename}</strong>
+                                                        <small>
+                                                            {document.pages.length} pages · {document.chunks_count} chunks
+                                                        </small>
+                                                    </span>
+
+                                                    <span className="document-check">
+                                                        {selectedDocumentIds.includes(document.id) ? "✓" : ""}
+                                                    </span>
+                                                </label>
+                                            ))}
+                                        </div>
+                                    ) : (
+                                        <p className="document-picker-empty">
+                                            No documents uploaded yet. Upload a PDF to get started.
+                                        </p>
                                     )}
-                                </>
+                                </div>
                             )}
                         </div>
+
 
 
                         {/* CHAT MESSAGES */}
