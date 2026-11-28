@@ -772,10 +772,9 @@ async def query_documents(
     db: Session = Depends(get_db),
 ):
     """
-    Answer a question using the user's documents.
-
-    Conversation history is loaded from SQLite and supplied
-    to the RAG pipeline for contextual follow-up questions.
+    Answer questions using the requested document scope.
+    Scope can be changed in an existing conversation.
+    Conversation history remains preserved.
     """
 
     question = request.question.strip()
@@ -786,13 +785,54 @@ async def query_documents(
             detail="Question cannot be empty.",
         )
 
-        # --------------------------------------------------------
-    # A. Load existing conversation or create a new one
-    # --------------------------------------------------------
+    # A. Validate requested retrieval scope
+    retrieval_mode = request.retrieval_mode
 
+    if retrieval_mode not in [
+        "all_documents",
+        "document_specific",
+    ]:
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid retrieval mode.",
+        )
+
+    selected_ids = list(
+        dict.fromkeys(
+            document_id.strip()
+            for document_id in request.document_ids
+            if isinstance(document_id, str) and document_id.strip()
+        )
+    )
+
+    if retrieval_mode == "document_specific":
+        if not selected_ids:
+            raise HTTPException(
+                status_code=400,
+                detail="Select at least one document.",
+            )
+
+        available_documents = vector_store.list_documents(
+            user_id=current_user.id
+        )
+
+        available_ids = {
+            document["id"]
+            for document in available_documents
+        }
+
+        if not set(selected_ids).issubset(available_ids):
+            raise HTTPException(
+                status_code=404,
+                detail="One or more selected documents were not found.",
+            )
+
+    else:
+        selected_ids = []
+
+    # B. Load existing conversation or create a new one
     if request.conversation_id is not None:
 
-        # Existing conversations always use their saved scope.
         conversation = (
             db.query(Conversation)
             .filter(
@@ -808,59 +848,22 @@ async def query_documents(
                 detail="Conversation not found.",
             )
 
+        # Update scope for this conversation.
+        conversation.retrieval_mode = retrieval_mode
+        conversation.document_ids = selected_ids
+
     else:
-        retrieval_mode = request.retrieval_mode
-
-        if retrieval_mode not in [
-            "all_documents",
-            "document_specific",
-        ]:
-            raise HTTPException(
-                status_code=400,
-                detail="Invalid retrieval mode.",
-            )
-
-        selected_ids = list(dict.fromkeys(request.document_ids))
-
-        if retrieval_mode == "document_specific":
-
-            if not selected_ids:
-                raise HTTPException(
-                    status_code=400,
-                    detail="Select at least one document.",
-                )
-
-            available_documents = vector_store.list_documents(
-                user_id=current_user.id
-            )
-
-            available_ids = {
-                document["id"]
-                for document in available_documents
-            }
-
-            if not set(selected_ids).issubset(available_ids):
-                raise HTTPException(
-                    status_code=404,
-                    detail="One or more selected documents were not found.",
-                )
-
-        else:
-            selected_ids = []
-
         conversation = Conversation(
             user_id=current_user.id,
-            title=question[:60],
+            title=question[:60] or "New conversation",
             retrieval_mode=retrieval_mode,
             document_ids=selected_ids,
         )
 
         db.add(conversation)
         db.flush()
-    # --------------------------------------------------------
-    # B. Load the previous 10 messages
-    # --------------------------------------------------------
 
+    # C. Load previous 10 messages
     previous_messages = (
         db.query(Message)
         .filter(
@@ -874,7 +877,6 @@ async def query_documents(
         .all()
     )
 
-    # Restore chronological order.
     previous_messages.reverse()
 
     conversation_history = [
@@ -885,26 +887,20 @@ async def query_documents(
         for message in previous_messages
     ]
 
-    # --------------------------------------------------------
-    # C. Generate a grounded answer using RAG
-    # --------------------------------------------------------
-
+    # D. Generate grounded answer
     try:
         result = answer_question(
             question,
             user_id=current_user.id,
             conversation_history=conversation_history,
             document_ids=(
-                conversation.document_ids
-                if conversation.retrieval_mode == "document_specific"
+                selected_ids
+                if retrieval_mode == "document_specific"
                 else None
             ),
         )
 
-        # ----------------------------------------------------
-        # D. Save the user's question
-        # ----------------------------------------------------
-
+        # E. Save user question
         user_message = Message(
             conversation_id=conversation.id,
             role="user",
@@ -913,10 +909,7 @@ async def query_documents(
 
         db.add(user_message)
 
-        # ----------------------------------------------------
-        # E. Save the assistant's answer and citations
-        # ----------------------------------------------------
-
+        # F. Save assistant answer and citations
         assistant_message = Message(
             conversation_id=conversation.id,
             role="assistant",
@@ -926,13 +919,11 @@ async def query_documents(
 
         db.add(assistant_message)
 
-        # Update conversation title if it is still the default.
         if conversation.title == "New conversation":
             conversation.title = question[:60]
 
         conversation.updated_at = datetime.now(timezone.utc)
 
-        # Commit both messages together.
         db.commit()
 
         return QueryResponse(
@@ -948,3 +939,4 @@ async def query_documents(
             status_code=500,
             detail=f"Failed to generate answer: {str(e)}",
         )
+
