@@ -2790,3 +2790,244 @@ a {
 .chat-file-preview > button:hover {
     color: #dc4545;
 }
+
+/* RETRIEVAL SCOPE */
+.retrieval-scope {
+    margin: 20px 0;
+    padding: 20px;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    background: #ffffff;
+}
+
+.retrieval-header,
+.document-picker-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.retrieval-header h3 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    color: #111827;
+}
+
+.retrieval-header p {
+    margin: 5px 0 0;
+    font-size: 12px;
+    color: #6b7280;
+}
+
+.retrieval-count {
+    padding: 6px 10px;
+    border-radius: 20px;
+    background: #eff6ff;
+    color: #2563eb;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.retrieval-modes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 18px;
+}
+
+.retrieval-mode-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    padding: 14px;
+    text-align: left;
+    border: 1px solid #e5e7eb;
+    border-radius: 11px;
+    background: #fff;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+}
+
+.retrieval-mode-card:hover:not(:disabled) {
+    border-color: #93c5fd;
+    background: #f8fbff;
+}
+
+.retrieval-mode-card.active {
+    border-color: #3b82f6;
+    background: #eff6ff;
+}
+
+.retrieval-mode-card:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+.mode-icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 38px;
+    height: 38px;
+    border-radius: 9px;
+    background: #f3f4f6;
+    color: #4b5563;
+    font-size: 20px;
+}
+
+.active .mode-icon {
+    background: #dbeafe;
+    color: #2563eb;
+}
+
+.mode-details {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.mode-details strong {
+    font-size: 13px;
+    color: #111827;
+}
+
+.mode-details small {
+    font-size: 11px;
+    line-height: 1.4;
+    color: #6b7280;
+}
+
+.mode-radio,
+.document-check {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 21px;
+    height: 21px;
+    border: 1px solid #d1d5db;
+    border-radius: 50%;
+    color: #fff;
+    font-size: 12px;
+}
+
+.active .mode-radio {
+    border-color: #2563eb;
+    background: #2563eb;
+}
+
+.document-picker {
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid #e5e7eb;
+}
+
+.document-picker-heading {
+    margin-bottom: 12px;
+}
+
+.document-picker-heading strong {
+    font-size: 12px;
+    color: #374151;
+}
+
+.document-picker-heading span {
+    font-size: 11px;
+    color: #6b7280;
+}
+
+.document-picker-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.document-picker-item {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-width: 0;
+    padding: 11px 12px;
+    border: 1px solid #e5e7eb;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s;
+}
+
+.document-picker-item:hover {
+    background: #f9fafb;
+    border-color: #cbd5e1;
+}
+
+.document-picker-item.selected {
+    border-color: #60a5fa;
+    background: #eff6ff;
+}
+
+.document-picker-item input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.document-picker-icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    background: #fef2f2;
+    color: #dc2626;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.document-picker-info {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.document-picker-info strong {
+    overflow-wrap: anywhere;
+    font-size: 12px;
+    font-weight: 600;
+    color: #374151;
+}
+
+.document-picker-info small {
+    font-size: 10px;
+    color: #9ca3af;
+}
+
+.document-picker-item.selected .document-check {
+    border-color: #2563eb;
+    background: #2563eb;
+}
+
+.document-picker-empty {
+    padding: 16px;
+    text-align: center;
+    color: #6b7280;
+    font-size: 12px;
+    background: #f9fafb;
+    border-radius: 9px;
+}
+
+@media (max-width: 600px) {
+    .retrieval-modes {
+        grid-template-columns: 1fr;
+    }
+
+    .retrieval-scope {
+        padding: 14px;
+    }
+}
