@@ -62,36 +62,62 @@ class VectorStore:
             "sample_documents": results["documents"],
         }
 
+        
+    def query(
+        self,
+        query_embedding: list[float],
+        user_id: int,
+        n_results: int = None,
+        document_ids: list[str] | None = None,
+    ) -> dict:
+        """
+        Search only the authenticated user's documents.
+        If document_ids are provided, restrict search to those documents.
+        Otherwise, search across all documents owned by the user.
+        """
+
+        where_filter = {"user_id": user_id}
+
+        if document_ids:
+            where_filter = {
+                "$and": [
+                    {"user_id": user_id},
+                    {"document_id": {"$in": document_ids}},
+                ]
+            }
+
+        return self.collection.query(
+            query_embeddings=[query_embedding],
+            n_results=n_results or settings.TOP_K_RESULTS,
+            where=where_filter,
+            include=["documents", "metadatas", "distances"],
+        )
+        
     
-def query(
-    self,
-    query_embedding: list[float],
-    user_id: int,
-    n_results: int = None,
-    document_ids: list[str] | None = None,
-) -> dict:
-    """
-    Search only the authenticated user's documents.
-    If document_ids are provided, restrict search to those documents.
-    Otherwise, search across all documents owned by the user.
-    """
+    def get_document_chunks(
+        self,
+        user_id: int,
+        document_ids: list[str] | None = None,
+    ) -> dict:
+        """
+        Retrieve all chunks from the authenticated user's documents.
+        Optionally restrict retrieval to selected document IDs.
+        """
+        where_filter = {"user_id": user_id}
 
-    where_filter = {"user_id": user_id}
+        if document_ids:
+            where_filter = {
+                "$and": [
+                    {"user_id": user_id},
+                    {"document_id": {"$in": document_ids}},
+                ]
+            }
 
-    if document_ids:
-        where_filter = {
-            "$and": [
-                {"user_id": user_id},
-                {"document_id": {"$in": document_ids}},
-            ]
-        }
+        return self.collection.get(
+            where=where_filter,
+            include=["documents", "metadatas"],
+        )
 
-    return self.collection.query(
-        query_embeddings=[query_embedding],
-        n_results=n_results or settings.TOP_K_RESULTS,
-        where=where_filter,
-        include=["documents", "metadatas", "distances"],
-    )
 
 
     def document_count(self, user_id: int = None) -> int:
