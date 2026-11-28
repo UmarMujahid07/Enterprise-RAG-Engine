@@ -46,7 +46,7 @@ class Conversation(Base):
     default="all_documents",
     )
 
-    ocument_ids = Column(
+    document_ids = Column(
     JSON,
     nullable=False,
     default=list,
