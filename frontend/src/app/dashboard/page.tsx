@@ -267,9 +267,12 @@ export default function Home() {
                 return;
             }
 
+
             const currentDocuments: DocumentItem[] = Array.isArray(documentsData)
                 ? documentsData
-                : [];
+                : Array.isArray(documentsData.documents)
+                    ? documentsData.documents
+                    : [];
 
             setDocuments(currentDocuments);
             setDocumentCount(currentDocuments.length);
@@ -485,259 +488,259 @@ export default function Home() {
 
 
 
-    
-const handleAskQuestion = async () => {
-    const currentQuestion = question.trim();
-    const currentFile = chatFile;
 
-    if ((!currentQuestion && !currentFile) || asking) return;
+    const handleAskQuestion = async () => {
+        const currentQuestion = question.trim();
+        const currentFile = chatFile;
 
-    const token = localStorage.getItem("rag_access_token");
+        if ((!currentQuestion && !currentFile) || asking) return;
 
-    if (!token) {
-        router.replace("/login");
-        return;
-    }
+        const token = localStorage.getItem("rag_access_token");
 
-    if (currentFile) {
-        const isPdf =
-            currentFile.type === "application/pdf" ||
-            currentFile.name.toLowerCase().endsWith(".pdf");
-
-        if (!isPdf) {
-            setQueryError("Please select a valid PDF file.");
+        if (!token) {
+            router.replace("/login");
             return;
         }
 
-        if (currentFile.size > 10 * 1024 * 1024) {
-            setQueryError("The PDF must be smaller than 10 MB.");
-            return;
-        }
-    }
-
-    if (
-        retrievalMode === "document_specific" &&
-        selectedDocumentIds.length === 0 &&
-        !currentFile
-    ) {
-        setQueryError("Please select at least one document.");
-        return;
-    }
-
-    const previousMessages = messages;
-
-    setAsking(true);
-    setQueryError("");
-    setQuestion("");
-
-    if (currentQuestion) {
-        const temporaryUserMessage: ChatMessage = {
-            id: Date.now(),
-            role: "user",
-            content: currentQuestion,
-        };
-
-        setMessages((previous) => [...previous, temporaryUserMessage]);
-    }
-
-    try {
-        let uploadedDocumentId: string | null = null;
-
-        // STEP 1: Upload PDF if attached
         if (currentFile) {
-            setUploading(true);
+            const isPdf =
+                currentFile.type === "application/pdf" ||
+                currentFile.name.toLowerCase().endsWith(".pdf");
 
-            const formData = new FormData();
-            formData.append("file", currentFile);
-
-            const uploadResponse = await fetch(
-                `${API_URL}/upload-pdf`,
-                {
-                    method: "POST",
-                    headers: {
-                        Authorization: `Bearer ${token}`,
-                    },
-                    body: formData,
-                }
-            );
-
-            const uploadResult = await uploadResponse
-                .json()
-                .catch(() => ({}));
-
-            if (!uploadResponse.ok) {
-                setMessages(previousMessages);
-                setQuestion(currentQuestion);
-                setQueryError(uploadResult.detail || "PDF upload failed.");
+            if (!isPdf) {
+                setQueryError("Please select a valid PDF file.");
                 return;
             }
 
-            if (!uploadResult.document_id) {
-                throw new Error(
-                    "Upload succeeded but document ID was not returned."
-                );
-            }
-
-            uploadedDocumentId = uploadResult.document_id;
-
-            await loadDocuments(token);
-
-            setChatFile(null);
-
-            if (chatFileInputRef.current) {
-                chatFileInputRef.current.value = "";
-            }
-
-            // STEP 2: PDF only - create conversation
-            if (!currentQuestion) {
-                const newSelectedIds: string[] =
-                    retrievalMode === "document_specific" && uploadedDocumentId
-                        ? [...new Set([
-                            ...selectedDocumentIds,
-                            uploadedDocumentId,
-                        ])]
-                        : retrievalMode === "document_specific"
-                            ? [...selectedDocumentIds]
-                            : [];
-
-                const conversationResponse = await fetch(
-                    `${API_URL}/conversations`,
-                    {
-                        method: "POST",
-                        headers: {
-                            Authorization: `Bearer ${token}`,
-                            "Content-Type": "application/json",
-                        },
-                        body: JSON.stringify({
-                            title: currentFile.name,
-                            initial_message: `PDF "${currentFile.name}" has been uploaded and indexed successfully. You can now ask questions about this document.`,
-                            retrieval_mode: retrievalMode,
-                            document_ids: newSelectedIds,
-                        }),
-                    }
-                );
-
-                const conversationResult =
-                    await conversationResponse.json();
-
-                if (!conversationResponse.ok) {
-                    throw new Error(
-                        conversationResult.detail ||
-                        "Could not create conversation."
-                    );
-                }
-
-                setConversationId(conversationResult.id);
-                setSelectedDocumentIds(newSelectedIds);
-
-                const confirmationMessage: ChatMessage = {
-                    id: Date.now() + 1,
-                    role: "assistant",
-                    content: `**${currentFile.name}** has been uploaded and indexed successfully. You can now ask questions about this document.`,
-                };
-
-                setMessages([confirmationMessage]);
-
-                await loadConversations();
-
-                setUploadMessage(
-                    "PDF uploaded successfully! Your chat is ready."
-                );
-
+            if (currentFile.size > 10 * 1024 * 1024) {
+                setQueryError("The PDF must be smaller than 10 MB.");
                 return;
             }
         }
-
-        setUploading(false);
-
-        // STEP 3: Prepare latest retrieval scope
-        const effectiveDocumentIds =
-            retrievalMode === "document_specific"
-                ? [...new Set([
-                    ...selectedDocumentIds,
-                    ...(uploadedDocumentId ? [uploadedDocumentId] : []),
-                ])]
-                : [];
 
         if (
             retrievalMode === "document_specific" &&
-            effectiveDocumentIds.length === 0
+            selectedDocumentIds.length === 0 &&
+            !currentFile
         ) {
-            setMessages(previousMessages);
-            setQuestion(currentQuestion);
             setQueryError("Please select at least one document.");
             return;
         }
 
-        // STEP 4: Ask question
-        const response = await fetch(`${API_URL}/query`, {
-            method: "POST",
-            headers: {
-                Authorization: `Bearer ${token}`,
-                "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-                question: currentQuestion,
-                conversation_id: conversationId,
-                retrieval_mode: retrievalMode,
-                document_ids: effectiveDocumentIds,
-            }),
-        });
+        const previousMessages = messages;
 
-        const result = await response.json();
+        setAsking(true);
+        setQueryError("");
+        setQuestion("");
 
-        if (!response.ok) {
+        if (currentQuestion) {
+            const temporaryUserMessage: ChatMessage = {
+                id: Date.now(),
+                role: "user",
+                content: currentQuestion,
+            };
+
+            setMessages((previous) => [...previous, temporaryUserMessage]);
+        }
+
+        try {
+            let uploadedDocumentId: string | null = null;
+
+            // STEP 1: Upload PDF if attached
+            if (currentFile) {
+                setUploading(true);
+
+                const formData = new FormData();
+                formData.append("file", currentFile);
+
+                const uploadResponse = await fetch(
+                    `${API_URL}/upload-pdf`,
+                    {
+                        method: "POST",
+                        headers: {
+                            Authorization: `Bearer ${token}`,
+                        },
+                        body: formData,
+                    }
+                );
+
+                const uploadResult = await uploadResponse
+                    .json()
+                    .catch(() => ({}));
+
+                if (!uploadResponse.ok) {
+                    setMessages(previousMessages);
+                    setQuestion(currentQuestion);
+                    setQueryError(uploadResult.detail || "PDF upload failed.");
+                    return;
+                }
+
+                if (!uploadResult.document_id) {
+                    throw new Error(
+                        "Upload succeeded but document ID was not returned."
+                    );
+                }
+
+                uploadedDocumentId = uploadResult.document_id;
+
+                await loadDocuments(token);
+
+                setChatFile(null);
+
+                if (chatFileInputRef.current) {
+                    chatFileInputRef.current.value = "";
+                }
+
+                // STEP 2: PDF only - create conversation
+                if (!currentQuestion) {
+                    const newSelectedIds: string[] =
+                        retrievalMode === "document_specific" && uploadedDocumentId
+                            ? [...new Set([
+                                ...selectedDocumentIds,
+                                uploadedDocumentId,
+                            ])]
+                            : retrievalMode === "document_specific"
+                                ? [...selectedDocumentIds]
+                                : [];
+
+                    const conversationResponse = await fetch(
+                        `${API_URL}/conversations`,
+                        {
+                            method: "POST",
+                            headers: {
+                                Authorization: `Bearer ${token}`,
+                                "Content-Type": "application/json",
+                            },
+                            body: JSON.stringify({
+                                title: currentFile.name,
+                                initial_message: `PDF "${currentFile.name}" has been uploaded and indexed successfully. You can now ask questions about this document.`,
+                                retrieval_mode: retrievalMode,
+                                document_ids: newSelectedIds,
+                            }),
+                        }
+                    );
+
+                    const conversationResult =
+                        await conversationResponse.json();
+
+                    if (!conversationResponse.ok) {
+                        throw new Error(
+                            conversationResult.detail ||
+                            "Could not create conversation."
+                        );
+                    }
+
+                    setConversationId(conversationResult.id);
+                    setSelectedDocumentIds(newSelectedIds);
+
+                    const confirmationMessage: ChatMessage = {
+                        id: Date.now() + 1,
+                        role: "assistant",
+                        content: `**${currentFile.name}** has been uploaded and indexed successfully. You can now ask questions about this document.`,
+                    };
+
+                    setMessages([confirmationMessage]);
+
+                    await loadConversations();
+
+                    setUploadMessage(
+                        "PDF uploaded successfully! Your chat is ready."
+                    );
+
+                    return;
+                }
+            }
+
+            setUploading(false);
+
+            // STEP 3: Prepare latest retrieval scope
+            const effectiveDocumentIds =
+                retrievalMode === "document_specific"
+                    ? [...new Set([
+                        ...selectedDocumentIds,
+                        ...(uploadedDocumentId ? [uploadedDocumentId] : []),
+                    ])]
+                    : [];
+
+            if (
+                retrievalMode === "document_specific" &&
+                effectiveDocumentIds.length === 0
+            ) {
+                setMessages(previousMessages);
+                setQuestion(currentQuestion);
+                setQueryError("Please select at least one document.");
+                return;
+            }
+
+            // STEP 4: Ask question
+            const response = await fetch(`${API_URL}/query`, {
+                method: "POST",
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                    question: currentQuestion,
+                    conversation_id: conversationId,
+                    retrieval_mode: retrievalMode,
+                    document_ids: effectiveDocumentIds,
+                }),
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                setMessages(previousMessages);
+                setQuestion(currentQuestion);
+                setQueryError(
+                    result.detail ||
+                    "Something went wrong while processing your question."
+                );
+                return;
+            }
+
+            if (!result.conversation_id) {
+                throw new Error("Backend did not return conversation_id.");
+            }
+
+            if (retrievalMode === "document_specific") {
+                setSelectedDocumentIds(effectiveDocumentIds);
+            }
+
+            // STEP 5: Display AI response
+            const assistantMessage: ChatMessage = {
+                id: Date.now() + 1,
+                role: "assistant",
+                content: result.answer || "",
+                sources: result.sources || [],
+            };
+
+            setConversationId(result.conversation_id);
+
+            setMessages((previous) => [
+                ...previous,
+                assistantMessage,
+            ]);
+
+            await loadConversations();
+
+        } catch (error) {
+            console.error("Request failed:", error);
+
             setMessages(previousMessages);
             setQuestion(currentQuestion);
+
             setQueryError(
-                result.detail ||
-                "Something went wrong while processing your question."
+                error instanceof Error
+                    ? error.message
+                    : "Could not complete your request. Please check your backend connection."
             );
-            return;
+
+        } finally {
+            setUploading(false);
+            setAsking(false);
         }
-
-        if (!result.conversation_id) {
-            throw new Error("Backend did not return conversation_id.");
-        }
-
-        if (retrievalMode === "document_specific") {
-            setSelectedDocumentIds(effectiveDocumentIds);
-        }
-
-        // STEP 5: Display AI response
-        const assistantMessage: ChatMessage = {
-            id: Date.now() + 1,
-            role: "assistant",
-            content: result.answer || "",
-            sources: result.sources || [],
-        };
-
-        setConversationId(result.conversation_id);
-
-        setMessages((previous) => [
-            ...previous,
-            assistantMessage,
-        ]);
-
-        await loadConversations();
-
-    } catch (error) {
-        console.error("Request failed:", error);
-
-        setMessages(previousMessages);
-        setQuestion(currentQuestion);
-
-        setQueryError(
-            error instanceof Error
-                ? error.message
-                : "Could not complete your request. Please check your backend connection."
-        );
-
-    } finally {
-        setUploading(false);
-        setAsking(false);
-    }
-};
+    };
 
 
 
@@ -1277,7 +1280,7 @@ const handleAskQuestion = async () => {
                                     className={`retrieval-mode-card ${retrievalMode === "document_specific" ? "active" : ""
                                         }`}
                                     onClick={() => setRetrievalMode("document_specific")}
-                                    disabled={ asking || loadingHistory}
+                                    disabled={asking || loadingHistory}
                                 >
                                     <span className="mode-icon">◫</span>
                                     <span className="mode-details">
@@ -1302,8 +1305,8 @@ const handleAskQuestion = async () => {
                                             {documents.map((document) => (
                                                 <label
                                                     className={`document-picker-item ${selectedDocumentIds.includes(document.id)
-                                                            ? "selected"
-                                                            : ""
+                                                        ? "selected"
+                                                        : ""
                                                         }`}
                                                     key={document.id}
                                                 >

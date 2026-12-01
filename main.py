@@ -545,6 +545,7 @@ async def list_conversations(
     return conversations
 
 
+
 @app.get(
     "/conversations/{conversation_id}",
     response_model=ConversationDetail,
@@ -574,10 +575,13 @@ async def get_conversation(
     return {
         "id": conversation.id,
         "title": conversation.title,
+        "retrieval_mode": conversation.retrieval_mode,
+        "document_ids": conversation.document_ids or [],
         "created_at": conversation.created_at,
         "updated_at": conversation.updated_at,
         "messages": conversation.messages,
     }
+
 
 
 @app.patch(
