@@ -1,27 +1,27 @@
 
 import Link from "next/link";
-
+import { Search, Sparkles, FileCheck, ShieldCheck } from "lucide-react";
 const features = [
   {
-    icon: "⌕",
+    icon: "search",
     title: "Smart Document Search",
     description:
       "Find relevant information across your uploaded documents without searching manually.",
   },
   {
-    icon: "✦",
+    icon: "sparkles",
     title: "AI-Powered Answers",
     description:
       "Ask questions in natural language and receive answers grounded in your documents.",
   },
   {
-    icon: "▤",
+    icon: "file-check",
     title: "Source Citations",
     description:
       "See the source document and page number behind your AI-generated answers.",
   },
   {
-    icon: "♧",
+    icon: "shield-check",
     title: "Secure Workspace",
     description:
       "Keep your knowledge base private with authenticated, user-specific access.",
@@ -33,7 +33,7 @@ export default function LandingPage() {
     <main className="landing-page">
       <header className="landing-header">
         <Link href="/" className="landing-brand">
-          <span className="landing-brand-icon">✦</span>
+          <img src="/nexora-logo.png" alt="NEXORA" className="landing-logo" />
           <span>NEXORA</span>
         </Link>
 
@@ -97,7 +97,7 @@ export default function LandingPage() {
 
             <div className="preview-body">
               <div className="preview-sidebar">
-                <div className="preview-logo">✦</div>
+                <img src="/nexora-logo.png" alt="NEXORA" className="preview-logo" />
                 <div className="preview-sidebar-item active">▤</div>
                 <div className="preview-sidebar-item">⌕</div>
                 <div className="preview-sidebar-item">⚙</div>
@@ -123,7 +123,7 @@ export default function LandingPage() {
                 </div>
 
                 <div className="preview-answer">
-                  <span className="preview-ai-icon">✦</span>
+                  <img src="/nexora-logo.png" alt="NEXORA" className="preview-ai-icon" />
                   <div>
                     <strong>AI Assistant</strong>
                     <p>
@@ -155,7 +155,12 @@ export default function LandingPage() {
         <div className="landing-feature-grid">
           {features.map((feature) => (
             <article className="landing-feature-card" key={feature.title}>
-              <div className="landing-feature-icon">{feature.icon}</div>
+              <div className="landing-feature-icon">
+                {feature.icon === "search" && <Search size={25} strokeWidth={1.8} />}
+                {feature.icon === "sparkles" && <Sparkles size={25} strokeWidth={1.8} />}
+                {feature.icon === "file-check" && <FileCheck size={25} strokeWidth={1.8} />}
+                {feature.icon === "shield-check" && <ShieldCheck size={25} strokeWidth={1.8} />}
+              </div>
               <h3>{feature.title}</h3>
               <p>{feature.description}</p>
             </article>
@@ -201,7 +206,7 @@ export default function LandingPage() {
 
       <footer className="landing-footer">
         <Link href="/" className="landing-brand">
-          <span className="landing-brand-icon">✦</span>
+          <img src="/nexora-logo.png" alt="NEXORA" className="landing-logo" />
           <span>NEXORA</span>
         </Link>
         <p>Intelligent document knowledge, made accessible.</p>

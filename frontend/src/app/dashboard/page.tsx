@@ -814,7 +814,7 @@ export default function Home() {
             <aside className="sidebar">
 
                 <div className="brand">
-                    <div className="brand-icon">R</div>
+                    <img src="/nexora-logo.png" alt="NEXORA" className="brand-logo" />
                     <div>
                         <h2>NEXORA</h2>
                         <span>Enterprise AI</span>

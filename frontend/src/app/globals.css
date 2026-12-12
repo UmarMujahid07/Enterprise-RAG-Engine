@@ -4642,3 +4642,555 @@ input:focus-visible {
 .document-delete-button:active {
   box-shadow: none !important;
 }
+
+
+/* NEXORA dashboard logo */
+.brand-logo {
+    display: block;
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+}
+
+/* NEXORA login logo */
+.auth-logo {
+    display: block;
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+/* NEXORA landing page logo */
+.landing-logo {
+    display: block;
+    width: 42px;
+    height: 42px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+/* ===== NEXORA LANDING PAGE - MIDNIGHT NAVY THEME ===== */
+
+.landing-page {
+    background: #EAF0FA !important;
+    color: #101827 !important;
+}
+
+.landing-header {
+    background: #FFFFFF;
+    border-bottom: 1px solid #DCE5F2;
+}
+
+.landing-brand {
+    color: #101827 !important;
+}
+
+.landing-logo {
+    width: 42px;
+    height: 42px;
+    object-fit: contain;
+}
+
+.landing-nav a,
+.landing-login {
+    color: #52627A !important;
+}
+
+.landing-nav a:hover,
+.landing-login:hover {
+    color: #3978F6 !important;
+}
+
+.landing-primary-button {
+    background: #3978F6 !important;
+    color: #FFFFFF !important;
+    border-color: #3978F6 !important;
+    box-shadow: 0 6px 16px rgba(57,120,246,.18);
+}
+
+.landing-primary-button:hover {
+    background: #245ED0 !important;
+    box-shadow: 0 8px 20px rgba(57,120,246,.24);
+}
+
+.landing-secondary-button {
+    background: #FFFFFF !important;
+    color: #245ED0 !important;
+    border-color: #DCE5F2 !important;
+}
+
+.landing-secondary-button:hover {
+    background: #EAF0FA !important;
+}
+
+.landing-hero h1,
+.landing-section-heading h2,
+.landing-cta h2 {
+    color: #101827 !important;
+}
+
+.landing-hero h1 span,
+.landing-eyebrow,
+.landing-step-number {
+    color: #3978F6 !important;
+}
+
+.landing-hero-content > p,
+.landing-section-heading p,
+.landing-feature-card p,
+.landing-steps p,
+.landing-cta p {
+    color: #52627A !important;
+}
+
+.landing-preview {
+    background: #F5F8FE !important;
+    border-color: #DCE5F2 !important;
+}
+
+.landing-features {
+    background: #EAF0FA !important;
+}
+
+.landing-how {
+    background: #FFFFFF !important;
+}
+
+.landing-feature-card {
+    background: #FFFFFF !important;
+    border-color: #DCE5F2 !important;
+}
+
+.landing-feature-card:hover {
+    border-color: #3978F6 !important;
+    box-shadow: 0 12px 28px rgba(16,24,39,.08);
+}
+
+.landing-feature-icon {
+    background: #EAF0FA !important;
+    color: #3978F6 !important;
+}
+
+.landing-steps article {
+    border-left-color: #3978F6 !important;
+}
+
+.landing-cta {
+    background: linear-gradient(135deg,#101827,#1D2B45) !important;
+}
+
+.landing-cta h2,
+.landing-cta p {
+    color: #FFFFFF !important;
+}
+
+.landing-footer {
+    background: #101827 !important;
+    border-top: 1px solid #263650;
+}
+
+.landing-footer .landing-brand {
+    color: #FFFFFF !important;
+}
+
+.landing-footer p,
+.landing-footer > span {
+    color: #AEBBD0 !important;
+}
+
+@media(max-width:600px) {
+    .landing-header {
+        background: #FFFFFF;
+    }
+
+    .landing-footer {
+        gap: 14px;
+    }
+}
+
+/* ===== NEXORA LANDING PREVIEW THEME ===== */
+
+.preview-window {
+    background: #FFFFFF !important;
+    border: 1px solid #DCE5F2 !important;
+    box-shadow: 0 14px 35px rgba(16,24,39,.10);
+}
+
+.preview-topbar {
+    background: #F5F8FE !important;
+    border-bottom: 1px solid #DCE5F2 !important;
+}
+
+.preview-dots span {
+    background: #AEBBD0 !important;
+}
+
+.preview-sidebar {
+    background: #101827 !important;
+}
+
+.preview-logo,
+.preview-ai-icon {
+    color: #3978F6 !important;
+}
+
+.preview-sidebar-item {
+    color: #AEBBD0 !important;
+}
+
+.preview-sidebar-item.active {
+    background: #1D2B45 !important;
+    color: #3978F6 !important;
+}
+
+.preview-main {
+    background: #FFFFFF !important;
+}
+
+.preview-label {
+    color: #3978F6 !important;
+}
+
+.preview-main h3 {
+    color: #101827 !important;
+}
+
+.preview-main > p {
+    color: #64748B !important;
+}
+
+.preview-document {
+    background: #F5F8FE !important;
+    border: 1px solid #DCE5F2 !important;
+}
+
+.preview-file-icon {
+    background: #EAF0FA !important;
+    color: #3978F6 !important;
+}
+
+.preview-document strong {
+    color: #101827 !important;
+}
+
+.preview-document small {
+    color: #64748B !important;
+}
+
+.preview-check {
+    color: #168653 !important;
+}
+
+.preview-question {
+    background: #FFFFFF !important;
+    border-color: #DCE5F2 !important;
+    color: #64748B !important;
+}
+
+.preview-send {
+    background: #3978F6 !important;
+    color: #FFFFFF !important;
+}
+
+.preview-answer strong {
+    color: #101827 !important;
+}
+
+.preview-answer p {
+    color: #52627A !important;
+}
+
+.preview-answer small {
+    color: #3978F6 !important;
+}
+
+.preview-decoration {
+    background: #3978F6 !important;
+    opacity: .10 !important;
+}
+
+.preview-logo {
+    width: 28px;
+    height: 28px;
+    object-fit: contain;
+    margin-bottom: 7px;
+}
+
+.preview-ai-icon {
+    width: 28px;
+    height: 28px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+/* NEXORA HEADER ALIGNMENT FIX */
+.landing-header {
+    width: 100%;
+    max-width: 1240px;
+    min-height: 82px;
+    margin: 0 auto;
+    padding: 14px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+    gap: 24px;
+    box-sizing: border-box;
+}
+
+.landing-brand {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+    flex: 0 0 auto;
+    white-space: nowrap;
+    text-decoration: none;
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.landing-logo {
+    display: block;
+    width: 42px;
+    height: 42px;
+    object-fit: contain;
+    flex: 0 0 42px;
+}
+
+.landing-nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 30px;
+    flex: 1;
+}
+
+.landing-header-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 18px;
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+
+.landing-nav a,
+.landing-login {
+    text-decoration: none;
+    white-space: nowrap;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+@media (max-width: 760px) {
+    .landing-header {
+        padding: 14px 18px;
+        flex-wrap: wrap;
+        gap: 14px;
+    }
+
+    .landing-nav {
+        display: none;
+    }
+
+    .landing-header-actions {
+        gap: 12px;
+    }
+}
+/* Full-width NEXORA header background */
+.landing-header {
+    position: relative;
+    z-index: 10;
+    background: #FFFFFF !important;
+    box-shadow: 0 1px 0 #DCE5F2;
+}
+
+.landing-header::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 100vw;
+    transform: translateX(-50%);
+    background: #FFFFFF;
+    z-index: -1;
+}
+
+.landing-page {
+    overflow-x: clip;
+}
+
+/* Full-width NEXORA footer background */
+.landing-footer {
+    position: relative;
+    z-index: 1;
+    background: #101827 !important;
+    border-top: 1px solid #263650;
+}
+
+.landing-footer::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 100vw;
+    transform: translateX(-50%);
+    background: #101827;
+    z-index: -1;
+}
+
+/* Remove horizontal gaps around landing footer */
+.landing-footer {
+    width: 100%;
+    max-width: none !important;
+    margin-left: 0;
+    margin-right: 0;
+    box-sizing: border-box;
+    background: #101827 !important;
+}
+
+.landing-footer::before {
+    width: 100vw;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #101827 !important;
+}
+
+.landing-cta {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.landing-feature-icon {
+    width: 54px;
+    height: 54px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 14px;
+    background: #EAF0FA !important;
+    color: #3978F6 !important;
+    border: 1px solid #DCE5F2;
+}
+
+.auth-decoration-logo {
+    display: block;
+    width: 76px;
+    height: 76px;
+    object-fit: contain;
+    margin-bottom: 24px;
+    opacity: 0.95;
+}
+
+/* ===== NEXORA LOGIN - FINAL RESPONSIVE POLISH ===== */
+
+.auth-page {
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+    align-items: stretch;
+    padding: 0;
+    gap: 0;
+    box-sizing: border-box;
+    overflow-x: clip;
+    background: #EAF0FA;
+}
+
+.auth-card {
+    width: min(100% - 48px, 470px);
+    max-width: 470px;
+    min-width: 0;
+    margin: auto;
+    padding: clamp(24px, 4vw, 42px);
+    box-sizing: border-box;
+    align-self: center;
+}
+
+.auth-aside {
+    width: 100%;
+    min-width: 0;
+    min-height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(24px, 5vw, 60px);
+    box-sizing: border-box;
+    border-radius: 0;
+    background: linear-gradient(145deg, #101827, #1D2B45 65%, #3978F6);
+}
+
+.auth-aside-content {
+    width: 100%;
+    max-width: 420px;
+    margin: auto;
+}
+
+.auth-decoration-logo {
+    width: clamp(52px, 6vw, 76px);
+    height: clamp(52px, 6vw, 76px);
+    object-fit: contain;
+    margin-bottom: 20px;
+}
+
+.auth-card,
+.auth-aside {
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 800px) {
+    .auth-page {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 20px;
+        padding: 24px 16px;
+    }
+
+    .auth-card {
+        width: 100%;
+        max-width: 480px;
+        padding: 30px 24px;
+    }
+
+    .auth-aside {
+        width: 100%;
+        max-width: 480px;
+        min-height: auto;
+        margin: 0 auto;
+        padding: 32px 26px;
+        border-radius: 18px;
+    }
+}
+
+@media (max-width: 420px) {
+    .auth-page {
+        padding: 14px 10px;
+        gap: 14px;
+    }
+
+    .auth-card {
+        padding: 24px 17px;
+    }
+
+    .auth-aside {
+        padding: 26px 20px;
+    }
+
+    .auth-aside h2 {
+        font-size: 26px;
+    }
+}

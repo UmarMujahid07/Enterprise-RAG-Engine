@@ -18,76 +18,76 @@ export default function LoginPage() {
 
 
 
-async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-  event.preventDefault();
-  setError("");
-  setMessage("");
-  setLoading(true);
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError("");
+    setMessage("");
+    setLoading(true);
 
-  try {
-    if (mode === "register") {
-      const response = await fetch(`${API_URL}/register`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ email, password }),
-      });
+    try {
+      if (mode === "register") {
+        const response = await fetch(`${API_URL}/register`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ email, password }),
+        });
 
-      const data = await response.json();
+        const data = await response.json();
 
-      if (!response.ok) {
-        throw new Error(data.detail || "Registration failed.");
+        if (!response.ok) {
+          throw new Error(data.detail || "Registration failed.");
+        }
+
+        setMessage("Account created successfully. Please sign in.");
+        setMode("login");
+        setPassword("");
+        return;
       }
 
-      setMessage("Account created successfully. Please sign in.");
-      setMode("login");
-      setPassword("");
-      return;
+      // Only the Sign in mode reaches this section.
+      const loginResponse = await fetch(`${API_URL}/login`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/x-www-form-urlencoded",
+        },
+        body: new URLSearchParams({
+          username: email,
+          password,
+        }),
+      });
+
+      const loginData = await loginResponse.json();
+
+      if (!loginResponse.ok) {
+        throw new Error(loginData.detail || "Sign in failed.");
+      }
+
+      const token = loginData.access_token;
+
+      const meResponse = await fetch(`${API_URL}/me`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      if (!meResponse.ok) {
+        throw new Error("Session verification failed. Please sign in again.");
+      }
+
+      localStorage.setItem("rag_access_token", token);
+      localStorage.setItem("rag_user_email", email);
+
+      router.push("/dashboard");
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Something went wrong."
+      );
+    } finally {
+      setLoading(false);
     }
-
-    // Only the Sign in mode reaches this section.
-    const loginResponse = await fetch(`${API_URL}/login`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/x-www-form-urlencoded",
-      },
-      body: new URLSearchParams({
-        username: email,
-        password,
-      }),
-    });
-
-    const loginData = await loginResponse.json();
-
-    if (!loginResponse.ok) {
-      throw new Error(loginData.detail || "Sign in failed.");
-    }
-
-    const token = loginData.access_token;
-
-    const meResponse = await fetch(`${API_URL}/me`, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    });
-
-    if (!meResponse.ok) {
-      throw new Error("Session verification failed. Please sign in again.");
-    }
-
-    localStorage.setItem("rag_access_token", token);
-    localStorage.setItem("rag_user_email", email);
-
-    router.push("/dashboard");
-  } catch (err) {
-    setError(
-      err instanceof Error ? err.message : "Something went wrong."
-    );
-  } finally {
-    setLoading(false);
   }
-}
 
 
 
@@ -95,7 +95,7 @@ async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     <main className="auth-page">
       <section className="auth-card">
         <a href="/" className="auth-brand">
-          <span className="auth-brand-icon">R</span>
+          <img src="/nexora-logo.png" alt="NEXORA" className="auth-logo" />
           <span>
             <strong>NEXORA</strong>
             <small>Enterprise AI Workspace</small>
@@ -177,16 +177,15 @@ async function handleSubmit(event: FormEvent<HTMLFormElement>) {
                 : "Create account →"}
           </button>
         </form>
-
-        <p className="auth-footnote">
-          Your credentials are sent to your FastAPI backend over the local
-          development connection.
-        </p>
       </section>
 
       <aside className="auth-aside">
         <div className="auth-aside-content">
-          <span className="auth-decoration">✳</span>
+          <img
+            src="/nexora-logo.png"
+            alt="NEXORA"
+            className="auth-decoration-logo"
+          />
           <p className="eyebrow light">ENTERPRISE KNOWLEDGE, SIMPLIFIED</p>
           <h2>Answers grounded in your own documents.</h2>
           <p>
