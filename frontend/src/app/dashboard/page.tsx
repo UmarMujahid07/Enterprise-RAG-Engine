@@ -76,6 +76,23 @@ export default function Home() {
     const [queryError, setQueryError] = useState("");
     const [userEmail, setUserEmail] = useState("");
 
+    const [profileOpen, setProfileOpen] = useState(false);
+    useEffect(() => {
+        const handleOutsideClick = (event: MouseEvent) => {
+            const target = event.target as HTMLElement;
+
+            if (!target.closest(".profile-menu")) {
+                setProfileOpen(false);
+            }
+        };
+
+        document.addEventListener("click", handleOutsideClick);
+
+        return () => {
+            document.removeEventListener("click", handleOutsideClick);
+        };
+    }, []);
+
     const [documentCount, setDocumentCount] = useState<number | null>(null);
 
     const [documents, setDocuments] = useState<DocumentItem[]>([]);
@@ -946,24 +963,43 @@ export default function Home() {
                     </div>
 
                     <div className="topbar-actions">
+                        <div className="profile-menu">
+                            <button
+                                type="button"
+                                className="profile-trigger"
+                                aria-label="Toggle profile menu"
+                                aria-expanded={profileOpen}
+                                onClick={() => setProfileOpen((prev) => !prev)}
+                            >
+                                <div className="user-avatar">
+                                    {(userEmail || "U").charAt(0).toUpperCase()}
+                                </div>
+                            </button>
 
-                        <span className="user-email">
-                            {userEmail}
-                        </span>
+                            {profileOpen && (
+                                <div className="profile-dropdown">
+                                    <div className="profile-dropdown-header">
+                                        <div className="profile-dropdown-avatar">
+                                            {(userEmail || "U").charAt(0).toUpperCase()}
+                                        </div>
 
-                        <div className="user-avatar">
-                            {(userEmail || "U")
-                                .charAt(0)
-                                .toUpperCase()}
+                                        <div className="profile-dropdown-info">
+                                            <strong>My Account</strong>
+                                            <span>{userEmail}</span>
+                                        </div>
+                                    </div>
+
+                                    <div className="profile-dropdown-divider" />
+
+                                    <button
+                                        className="logout-button"
+                                        onClick={handleLogout}
+                                    >
+                                        <span>Log out</span>
+                                    </button>
+                                </div>
+                            )}
                         </div>
-
-                        <button
-                            className="logout-button"
-                            onClick={handleLogout}
-                        >
-                            Log out
-                        </button>
-
                     </div>
 
                 </header>

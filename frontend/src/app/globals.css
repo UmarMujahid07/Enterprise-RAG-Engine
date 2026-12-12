@@ -5194,3 +5194,300 @@ input:focus-visible {
         font-size: 26px;
     }
 }
+
+/* ===== NEXORA LOGIN - PREMIUM UI POLISH ===== */
+
+.auth-card {
+    gap: 26px;
+}
+
+.auth-card h1 {
+    letter-spacing: -0.8px;
+    line-height: 1.15;
+}
+
+.auth-card p {
+    line-height: 1.65;
+    color: #64748B;
+}
+
+.auth-logo {
+    width: 54px;
+    height: 54px;
+    object-fit: contain;
+}
+
+.auth-aside-content {
+    max-width: 440px;
+}
+
+.auth-aside-content h2 {
+    font-size: clamp(30px, 3vw, 42px);
+    line-height: 1.15;
+    letter-spacing: -1.2px;
+    margin-bottom: 18px;
+}
+
+.auth-aside-content p {
+    line-height: 1.75;
+    color: #DCE5F2;
+}
+
+.auth-decoration-logo {
+    width: 82px;
+    height: 82px;
+    object-fit: contain;
+    margin-bottom: 28px;
+}
+
+@media (max-width: 800px) {
+    .auth-card {
+        gap: 22px;
+    }
+
+    .auth-aside-content h2 {
+        font-size: 30px;
+    }
+}
+
+/* NEXORA user profile avatar */
+.user-avatar,
+.profile-avatar,
+.user-initial {
+    background: #3978F6 !important;
+    color: #FFFFFF !important;
+    border: 1px solid #3978F6 !important;
+    box-shadow: 0 3px 10px rgba(57, 120, 246, 0.18);
+}
+
+/* NEXORA profile email styling */
+.user-email {
+    color: #1D2B45 !important;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.1px;
+    line-height: 1.4;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: #EAF0FA;
+    border: 1px solid #DCE5F2;
+}
+
+/* NEXORA profile initial badge */
+.user-avatar,
+.profile-avatar,
+.user-initial {
+    background: #EAF0FA !important;
+    color: #1D2B45 !important;
+    border: 1px solid #DCE5F2 !important;
+    border-radius: 8px !important;
+    font-size: 14px;
+    font-weight: 700;
+    box-shadow: none !important;
+}
+/* ===== NEXORA PROFILE DROPDOWN ===== */
+
+.profile-menu {
+    position: relative;
+}
+
+.profile-trigger {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    list-style: none;
+    border-radius: 12px;
+}
+
+.profile-trigger::-webkit-details-marker {
+    display: none;
+}
+
+.profile-menu[open] .user-avatar {
+    border-color: #3978F6 !important;
+    box-shadow: 0 0 0 3px rgba(57, 120, 246, 0.12) !important;
+}
+
+.profile-dropdown {
+    position: absolute;
+    top: calc(100% + 12px);
+    right: 0;
+    width: 260px;
+    padding: 14px;
+    background: #FFFFFF;
+    border: 1px solid #DCE5F2;
+    border-radius: 14px;
+    box-shadow: 0 12px 35px rgba(16, 24, 39, 0.14);
+    z-index: 1000;
+    animation: profileDropdownIn 0.18s ease-out;
+}
+
+.profile-dropdown-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 6px 4px 14px;
+}
+
+.profile-dropdown-avatar {
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #EAF0FA;
+    color: #1D2B45;
+    border: 1px solid #DCE5F2;
+    border-radius: 10px;
+    font-weight: 700;
+}
+
+.profile-dropdown-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.profile-dropdown-info strong {
+    color: #101827;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.profile-dropdown-info span {
+    color: #64748B;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.profile-dropdown-divider {
+    height: 1px;
+    background: #EAF0FA;
+    margin: 2px 0 10px;
+}
+
+.profile-dropdown .logout-button {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    padding: 10px 12px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: #1D2B45;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.profile-dropdown .logout-button:hover {
+    background: #EAF0FA;
+    color: #3978F6;
+}
+
+@keyframes profileDropdownIn {
+    from {
+        opacity: 0;
+        transform: translateY(-5px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (max-width: 480px) {
+    .profile-dropdown {
+        width: min(260px, calc(100vw - 32px));
+    }
+}
+
+/* Fix profile dropdown toggle and positioning */
+
+.profile-menu {
+    position: relative;
+    display: inline-block;
+}
+
+.profile-menu > summary {
+    list-style: none;
+    cursor: pointer;
+}
+
+.profile-menu > summary::-webkit-details-marker {
+    display: none;
+}
+
+.profile-dropdown {
+    position: absolute;
+    top: calc(100% + 12px);
+    right: 0;
+    z-index: 1000;
+}
+
+/* Remove double border around profile avatar */
+.profile-trigger {
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    padding: 0 !important;
+}
+
+.profile-trigger .user-avatar {
+    border: 1px solid #DCE5F2 !important;
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+.profile-trigger:focus-visible .user-avatar {
+    outline: 2px solid #3978F6;
+    outline-offset: 3px;
+}
+
+/* NEXORA - Semantic Search Chip */
+.floating-chip {
+    background: #EAF0FA !important;
+    color: #1D2B45 !important;
+    border: 1px solid #DCE5F2 !important;
+    box-shadow: 0 8px 22px rgba(16, 24, 39, 0.10);
+}
+
+/* NEXORA - AI Document Illustration */
+.document-illustration span {
+    color: #3978F6 !important;
+}
+
+.document-illustration i {
+    background: #DCE5F2 !important;
+}
+
+.doc-fold {
+    background: #3978F6 !important;
+}
+
+/* NEXORA - AI Answers Icon */
+.stat-icon.green {
+    background: #EAF0FA !important;
+    color: #1D2B45 !important;
+    border: 1px solid #DCE5F2;
+}
+
+/* NEXORA - Light Primary CTA */
+.primary-button {
+    background: #EAF0FA !important;
+    color: #1D2B45 !important;
+    border: 1px solid #DCE5F2 !important;
+    box-shadow: 0 4px 12px rgba(16, 24, 39, 0.06);
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.primary-button:hover {
+    background: #DCE5F2 !important;
+    color: #101827 !important;
+    border-color: #3978F6 !important;
+}
