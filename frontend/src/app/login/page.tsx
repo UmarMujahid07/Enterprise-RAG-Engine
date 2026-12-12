@@ -97,7 +97,7 @@ async function handleSubmit(event: FormEvent<HTMLFormElement>) {
         <a href="/" className="auth-brand">
           <span className="auth-brand-icon">R</span>
           <span>
-            <strong>RAG Engine</strong>
+            <strong>NEXORA</strong>
             <small>Enterprise AI Workspace</small>
           </span>
         </a>

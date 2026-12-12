@@ -4261,3 +4261,384 @@ a:focus-visible {
     padding: 28px 26px;
   }
 }
+
+
+/* ==========================================
+   ENTERPRISE RAG - MIDNIGHT NAVY THEME
+   ========================================== */
+
+:root {
+  --ui-primary: #3978F6;
+  --ui-primary-dark: #245ED0;
+  --ui-surface: #FFFFFF;
+  --ui-border: #DCE5F2;
+  --ui-shadow: 0 8px 24px rgba(16, 24, 39, 0.07);
+  --ui-radius: 14px;
+
+  --theme-navy: #101827;
+  --theme-slate: #1D2B45;
+  --theme-blue: #3978F6;
+  --theme-grey: #EAF0FA;
+  --theme-white: #FFFFFF;
+}
+
+/* Main application */
+body {
+  background: #EAF0FA;
+  color: #101827;
+}
+
+.dashboard {
+  background: #EAF0FA;
+}
+
+.main-content {
+  background: #EAF0FA;
+}
+
+/* Sidebar */
+.sidebar {
+  background: #101827;
+  border-right: 1px solid #263650;
+  color: #FFFFFF;
+}
+
+.sidebar .nav-label {
+  color: #9EADC4;
+}
+
+.navigation a,
+.navigation button {
+  color: #C5D1E3;
+}
+
+.navigation a:hover,
+.navigation button:hover,
+.navigation .active {
+  background: #1D2B45;
+  color: #FFFFFF;
+}
+
+.new-chat-button {
+  background: #3978F6;
+  color: #FFFFFF;
+  border: 1px solid #3978F6;
+}
+
+.new-chat-button:hover {
+  background: #245ED0;
+}
+
+.conversation-item {
+  color: #C5D1E3;
+}
+
+.conversation-item:hover,
+.conversation-item.active {
+  background: #1D2B45;
+  border-color: #30476B;
+}
+
+.conversation-title {
+  color: #EAF0FA;
+}
+
+.conversation-actions button {
+  color: #9EADC4;
+}
+
+.sidebar-bottom {
+  border-color: #263650;
+}
+
+/* Header and headings */
+.topbar h1,
+.topbar h2,
+.welcome h2,
+.panel h3 {
+  color: #101827;
+}
+
+.user-email {
+  color: #52627A;
+}
+
+/* Welcome banner */
+.welcome {
+  background: linear-gradient(125deg, #101827, #1D2B45);
+  border: 1px solid #263650;
+  color: #FFFFFF;
+}
+
+.welcome h2,
+.welcome p {
+  color: #FFFFFF;
+}
+
+.welcome p {
+  opacity: 0.82;
+}
+
+/* Statistics and content panels */
+.stat-card,
+.panel,
+.chat-area {
+  background: #FFFFFF;
+  border: 1px solid #DCE5F2;
+  box-shadow: var(--ui-shadow);
+}
+
+.stat-card h3,
+.stat-card strong {
+  color: #101827;
+}
+
+.stat-card .stat-icon {
+  background: #EAF0FA;
+  color: #3978F6;
+}
+
+/* Buttons */
+button,
+.upload-button,
+.auth-submit {
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.upload-button,
+.auth-submit {
+  background: #3978F6;
+  color: #FFFFFF;
+}
+
+.upload-button:hover,
+.auth-submit:hover {
+  background: #245ED0;
+}
+
+/* Documents */
+.upload-zone {
+  background: #F5F8FE;
+  border-color: #8DAEF5;
+}
+
+.upload-zone:hover {
+  background: #EAF0FA;
+  border-color: #3978F6;
+}
+
+.upload-icon,
+.document-icon {
+  background: #EAF0FA;
+  color: #3978F6;
+}
+
+.document-item {
+  background: #FFFFFF;
+  border-color: #DCE5F2;
+}
+
+.document-item:hover {
+  border-color: #8DAEF5;
+}
+
+.document-info strong {
+  color: #101827;
+}
+
+/* Retrieval scope */
+.document-picker,
+.retrieval-scope {
+  background: #F5F8FE;
+  border-color: #DCE5F2;
+}
+
+.document-picker button,
+.retrieval-scope button {
+  border-color: #DCE5F2;
+}
+
+.document-picker button:hover,
+.retrieval-scope button:hover {
+  background: #EAF0FA;
+  border-color: #3978F6;
+}
+
+/* Chat */
+.message.user .message-content {
+  background: #3978F6;
+  color: #FFFFFF;
+}
+
+.message.assistant .message-content {
+  background: #FFFFFF;
+  border-color: #DCE5F2;
+  color: #101827;
+}
+
+.message-content .answer-content {
+  color: #34435B;
+}
+
+.message-content h1,
+.message-content h2,
+.message-content h3 {
+  color: #101827;
+}
+
+/* Citations and sources */
+.source-item {
+  background: #F5F8FE;
+  border: 1px solid #DCE5F2;
+}
+
+.source-title {
+  color: #245ED0;
+}
+
+.source-page {
+  color: #64748B;
+}
+
+/* Chat input and suggestions */
+.question-form {
+  background: #FFFFFF;
+  border: 1px solid #DCE5F2;
+}
+
+.question-form:focus-within {
+  border-color: #3978F6;
+  box-shadow: 0 0 0 3px rgba(57, 120, 246, 0.12);
+}
+
+.question-form button {
+  background: #3978F6;
+  color: #FFFFFF;
+}
+
+.suggestion {
+  background: #FFFFFF;
+  border: 1px solid #DCE5F2;
+  color: #245ED0;
+}
+
+.suggestion:hover {
+  background: #EAF0FA;
+  border-color: #3978F6;
+}
+
+/* Login page */
+.auth-page {
+  background: #EAF0FA;
+}
+
+.auth-card {
+  background: #FFFFFF;
+  border-color: #DCE5F2;
+}
+
+.auth-heading h1 {
+  color: #101827;
+}
+
+.auth-aside {
+  background: linear-gradient(145deg, #101827, #1D2B45 65%, #3978F6);
+}
+
+.auth-form input:focus {
+  border-color: #3978F6;
+  box-shadow: 0 0 0 3px rgba(57, 120, 246, 0.12);
+}
+
+.auth-tab.selected {
+  background: #FFFFFF;
+  color: #245ED0;
+}
+
+/* Focus and selection */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+  outline: 2px solid #3978F6;
+  outline-offset: 3px;
+}
+
+::selection {
+  background: #3978F6;
+  color: #FFFFFF;
+}
+
+/* Mobile and tablet */
+@media (max-width: 650px) {
+  .sidebar {
+    background: #101827;
+  }
+
+  .topbar-actions {
+    border-color: #DCE5F2;
+  }
+}
+/* Document action buttons - Midnight Navy theme */
+.document-delete-button,
+.document-item button {
+  background: transparent;
+  color: #52627A;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.document-delete-button:hover {
+  background: #FCEBEC !important;
+  color: #D93645 !important;
+  border-color: #F5D0D3;
+}
+
+.document-item button:hover {
+  background: #EAF0FA;
+  color: #245ED0;
+}
+
+/* ===== MIDNIGHT NAVY: DOCUMENT ACTIONS & WORKSPACE ===== */
+
+.main-content,
+.dashboard {
+  background: #EAF0FA !important;
+}
+
+.panel,
+.stat-card,
+.chat-area {
+  background: #F5F8FE !important;
+  border-color: #DCE5F2;
+}
+
+.document-item {
+  background: #F5F8FE !important;
+  border-color: #DCE5F2;
+}
+
+.document-item button,
+.document-delete-button {
+  background: transparent !important;
+  color: #52627A !important;
+  border: 1px solid transparent;
+  box-shadow: none !important;
+}
+
+.document-item button:hover {
+  background: #DCE8FF !important;
+  color: #245ED0 !important;
+  border-color: #B8CEFA;
+}
+
+.document-delete-button:hover {
+  background: #FCEBEC !important;
+  color: #D93645 !important;
+  border-color: #F5D0D3;
+}
+
+.document-item button:active,
+.document-delete-button:active {
+  box-shadow: none !important;
+}

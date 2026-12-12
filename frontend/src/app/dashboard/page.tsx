@@ -816,7 +816,7 @@ export default function Home() {
                 <div className="brand">
                     <div className="brand-icon">R</div>
                     <div>
-                        <h2>RAG Engine</h2>
+                        <h2>NEXORA</h2>
                         <span>Enterprise AI</span>
                     </div>
                 </div>
@@ -928,13 +928,6 @@ export default function Home() {
                     )}
 
                 </div>
-
-                <div className="sidebar-bottom">
-                    <div className="status-dot" />
-                    <span>RAG workspace</span>
-                    <small>Local environment</small>
-                </div>
-
             </aside>
 
             {/* MAIN CONTENT */}
@@ -1602,7 +1595,7 @@ export default function Home() {
                 {/* FOOTER */}
 
                 <footer className="footer">
-                    <span>Enterprise RAG Engine</span>
+                    <span>NEXORA</span>
                     <span>Powered by your knowledge base</span>
                 </footer>
 

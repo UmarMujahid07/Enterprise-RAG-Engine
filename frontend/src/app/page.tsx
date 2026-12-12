@@ -34,7 +34,7 @@ export default function LandingPage() {
       <header className="landing-header">
         <Link href="/" className="landing-brand">
           <span className="landing-brand-icon">✦</span>
-          <span>Enterprise RAG</span>
+          <span>NEXORA</span>
         </Link>
 
         <nav className="landing-nav">
@@ -202,10 +202,10 @@ export default function LandingPage() {
       <footer className="landing-footer">
         <Link href="/" className="landing-brand">
           <span className="landing-brand-icon">✦</span>
-          <span>Enterprise RAG</span>
+          <span>NEXORA</span>
         </Link>
         <p>Intelligent document knowledge, made accessible.</p>
-        <span>© 2026 Enterprise RAG Engine</span>
+        <span>© 2026 NEXORA</span>
       </footer>
     </main>
   );
