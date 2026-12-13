@@ -5,7 +5,15 @@ import { useEffect, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { Paperclip } from "lucide-react";
+import {
+    Paperclip,
+    FileText,
+    Sparkles,
+    Search,
+    LayoutDashboard,
+    FileStack,
+    Files
+} from "lucide-react";
 // ============================================================
 // TYPES
 // ============================================================
@@ -846,7 +854,8 @@ export default function Home() {
                         href="#overview"
                         onClick={() => setActiveSection("overview")}
                     >
-                        ▦ Overview
+                        <LayoutDashboard size={19} strokeWidth={1.8} />
+                        <span>Overview</span>
                     </a>
 
                     <a
@@ -854,7 +863,8 @@ export default function Home() {
                         href="#assistant"
                         onClick={() => setActiveSection("assistant")}
                     >
-                        ✳ AI Assistant
+                        <Sparkles size={19} strokeWidth={1.8} />
+                        <span>AI Assistant</span>
                     </a>
 
                     <a
@@ -862,7 +872,8 @@ export default function Home() {
                         href="#documents"
                         onClick={() => setActiveSection("documents")}
                     >
-                        ▤ Documents
+                        <Files size={19} strokeWidth={1.8} />
+                        <span>Documents</span>
                     </a>
                 </nav>
 
@@ -1059,7 +1070,9 @@ export default function Home() {
                 >
 
                     <article className="stat-card">
-                        <span className="stat-icon purple">▤</span>
+                        <span className="stat-icon purple">
+                            <FileText size={21} strokeWidth={1.8} />
+                        </span>
                         <p>Documents indexed</p>
                         <h3>
                             {documentCount === null
@@ -1070,14 +1083,18 @@ export default function Home() {
                     </article>
 
                     <article className="stat-card">
-                        <span className="stat-icon green">✳</span>
+                        <span className="stat-icon green">
+                            <Sparkles size={21} strokeWidth={1.8} />
+                        </span>
                         <p>AI answers</p>
                         <h3>Ready</h3>
                         <small>Grounded in your documents</small>
                     </article>
 
                     <article className="stat-card">
-                        <span className="stat-icon orange">⌁</span>
+                        <span className="stat-icon orange">
+                            <Search size={21} strokeWidth={1.8} />
+                        </span>
                         <p>Knowledge retrieval</p>
                         <h3>Active</h3>
                         <small>Backend connected</small>
@@ -1202,7 +1219,9 @@ export default function Home() {
                                 </p>
                             ) : documents.length === 0 ? (
                                 <div className="empty-documents">
-                                    <span>▤</span>
+                                    <span className="empty-documents-icon">
+                                        <FileText size={30} strokeWidth={1.7} />
+                                    </span>
                                     <div>
                                         <strong>No documents uploaded yet</strong>
                                         <p>Upload a PDF to get started.</p>
@@ -1261,10 +1280,6 @@ export default function Home() {
                                 <h2>AI Assistant</h2>
                             </div>
 
-                            <span className="online-tag">
-                                <span /> Ready
-                            </span>
-
                         </div>
 
 
@@ -1294,7 +1309,9 @@ export default function Home() {
                                     }}
                                     disabled={asking || loadingHistory}
                                 >
-                                    <span className="mode-icon">▤</span>
+                                    <span className="mode-icon">
+                                        <Files size={21} strokeWidth={1.8} />
+                                    </span>
                                     <span className="mode-details">
                                         <strong>All documents</strong>
                                         <small>Search across your entire library</small>
@@ -1311,7 +1328,9 @@ export default function Home() {
                                     onClick={() => setRetrievalMode("document_specific")}
                                     disabled={asking || loadingHistory}
                                 >
-                                    <span className="mode-icon">◫</span>
+                                    <span className="mode-icon">
+                                        <FileStack size={21} strokeWidth={1.8} />
+                                    </span>
                                     <span className="mode-details">
                                         <strong>Specific documents</strong>
                                         <small>Choose only the files you need</small>
@@ -1384,12 +1403,12 @@ export default function Home() {
                                 messages.length === 0 && (
                                     <>
                                         <div className="assistant-message">
-                                            <div className="assistant-avatar">
-                                                ✳
-                                            </div>
+                                            <span className="assistant-icon">
+                                                <Sparkles size={22} strokeWidth={1.8} color="#3978F6" />
+                                            </span>
 
                                             <div>
-                                                <strong>RAG Assistant</strong>
+                                                <strong>NEXORA</strong>
 
                                                 <p>
                                                     Hello! Ask questions using
@@ -1632,7 +1651,7 @@ export default function Home() {
 
                 <footer className="footer">
                     <span>NEXORA</span>
-                    <span>Powered by your knowledge base</span>
+                    <span>Your knowledge. Intelligent answers</span>
                 </footer>
 
             </section>

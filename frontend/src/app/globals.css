@@ -5491,3 +5491,265 @@ input:focus-visible {
     color: #101827 !important;
     border-color: #3978F6 !important;
 }
+
+.stat-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.stat-icon.purple,
+.stat-icon.green,
+.stat-icon.orange {
+    background: #EAF0FA !important;
+    color: #1D2B45 !important;
+    border: 1px solid #DCE5F2;
+}
+
+.mode-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #1D2B45 !important;
+    background: #EAF0FA !important;
+    border: 1px solid #DCE5F2;
+    border-radius: 10px;
+}
+
+/* Fix double border in question input */
+.question-input,
+.question-input textarea {
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+.question-input textarea:focus {
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+.question-input:focus-within {
+    outline: none !important;
+    box-shadow: 0 0 0 3px rgba(57, 120, 246, 0.12) !important;
+}
+
+/* Remove inner textarea border */
+.question-input textarea,
+.question-input input {
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+}
+
+/* Keep focus styling on outer container only */
+.question-input:focus-within {
+    border-color: #3978F6 !important;
+    box-shadow: 0 0 0 3px rgba(57, 120, 246, 0.12) !important;
+}
+
+/* NEXORA question input - remove inner border */
+.chat-input-area input[aria-label="Ask a question"] {
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    border-radius: 0 !important;
+}
+
+.chat-input-area input[aria-label="Ask a question"]:focus {
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+/* FINAL FIX — single border for chat question box */
+
+.question-form {
+    border: 1px solid #DCE5F2 !important;
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+.question-form:focus-within {
+    border: 1px solid #3978F6 !important;
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+.question-form input,
+.question-form input:focus,
+.question-form input:focus-visible {
+    border: 0 !important;
+    outline: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    border-radius: 0 !important;
+}
+/* NEXORA assistant heading icon */
+.assistant-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #3978F6 !important;
+}
+
+.assistant-icon,
+.assistant-icon svg {
+    color: #3978F6 !important;
+    stroke: #3978F6 !important;
+}
+
+.stat-icon.green,
+.stat-icon.green svg {
+    color: #101827 !important;
+    stroke: #101827 !important;
+}
+
+/* NEXORA Assistant Icon — Midnight Navy */
+.assistant-avatar,
+.assistant-avatar svg {
+    color: #101827 !important;
+    stroke: #101827 !important;
+    background: #EAF0FA !important;
+    box-shadow: none !important;
+}
+
+/* NEXORA — Empty Documents Icon */
+.empty-documents-icon {
+    width: 48px;
+    height: 48px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    background: #EAF0FA;
+    color: #1D2B45;
+    border: 1px solid #DCE5F2;
+    border-radius: 12px;
+
+    margin-bottom: 12px;
+}
+
+.empty-documents-icon svg {
+    width: 25px;
+    height: 25px;
+    stroke: currentColor;
+}
+
+/* NEXORA PDF Badge */
+.document-item > span:first-child {
+    background: #EAF0FA !important;
+    color: #1D2B45 !important;
+    border: 1px solid #DCE5F2 !important;
+}
+
+/* NEXORA — PDF Badge */
+.subtle-tag {
+    background: #EAF0FA !important;
+    color: #1D2B45 !important;
+    border: 1px solid #DCE5F2 !important;
+    box-shadow: none !important;
+}
+
+.navigation .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.navigation .nav-item svg {
+    flex-shrink: 0;
+    color: #1D2B45;
+}
+
+.navigation .nav-item.active svg {
+    color: #3978F6;
+}
+
+/* NEXORA Conversation Actions */
+
+.conversation-actions button {
+    padding: 5px 9px !important;
+    border: 1px solid transparent !important;
+    border-radius: 6px !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    font-size: 12px;
+    font-weight: 500;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+/* Rename */
+.conversation-actions button:first-child {
+    color: #AAB8CC !important;
+}
+
+.conversation-actions button:first-child:hover {
+    background: #293B57 !important;
+    color: #FFFFFF !important;
+}
+
+/* Delete */
+.conversation-actions button:last-child {
+    color: #F87171 !important;
+}
+
+.conversation-actions button:last-child:hover {
+    background: rgba(248, 113, 113, 0.12) !important;
+    color: #FCA5A5 !important;
+}
+
+/* ===== NEXORA SIDEBAR CONVERSATION SCROLL ===== */
+
+.sidebar {
+    height: 100vh;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-sizing: border-box;
+}
+
+/* Conversation heading stays fixed */
+.sidebar .nav-label {
+    flex-shrink: 0;
+    margin-bottom: 12px;
+}
+
+/* Only conversation history scrolls */
+.sidebar .conversation-list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding-right: 6px;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #52647D transparent;
+}
+
+/* Chrome / Edge scrollbar */
+.sidebar .conversation-list::-webkit-scrollbar {
+    width: 5px;
+}
+
+.sidebar .conversation-list::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.sidebar .conversation-list::-webkit-scrollbar-thumb {
+    background: #52647D;
+    border-radius: 10px;
+}
+
+.sidebar .conversation-list::-webkit-scrollbar-thumb:hover {
+    background: #3978F6;
+}
+
+/* Keep navigation and New Chat visible */
+.sidebar .navigation,
+.sidebar .new-chat-button {
+    flex-shrink: 0;
+}
