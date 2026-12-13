@@ -67,6 +67,7 @@ export default function Home() {
     >("all_documents");
 
     const [selectedDocumentIds, setSelectedDocumentIds] = useState<string[]>([]);
+    const [documentModalOpen, setDocumentModalOpen] = useState(false);
 
     const toggleDocumentSelection = (documentId: string) => {
         setSelectedDocumentIds((previous) =>
@@ -1233,9 +1234,9 @@ export default function Home() {
                                         className="document-item"
                                         key={document.id}
                                     >
-                                        <div className="document-icon">
-                                            ▤
-                                        </div>
+                                        <span className="document-file-icon">
+                                            <FileText size={22} strokeWidth={1.8} />
+                                        </span>
 
                                         <div className="document-info">
                                             <strong>{document.filename}</strong>
@@ -1246,9 +1247,7 @@ export default function Home() {
                                             </p>
                                         </div>
 
-                                        <span className="document-status-badge">
-                                            Indexed
-                                        </span>
+
                                         <button
                                             type="button"
                                             className="document-delete-button"
@@ -1305,7 +1304,6 @@ export default function Home() {
                                         }`}
                                     onClick={() => {
                                         setRetrievalMode("all_documents");
-                                        setSelectedDocumentIds([]);
                                     }}
                                     disabled={asking || loadingHistory}
                                 >
@@ -1325,7 +1323,10 @@ export default function Home() {
                                     type="button"
                                     className={`retrieval-mode-card ${retrievalMode === "document_specific" ? "active" : ""
                                         }`}
-                                    onClick={() => setRetrievalMode("document_specific")}
+                                    onClick={() => {
+                                        setRetrievalMode("document_specific");
+                                        setDocumentModalOpen(true);
+                                    }}
                                     disabled={asking || loadingHistory}
                                 >
                                     <span className="mode-icon">
@@ -1333,7 +1334,11 @@ export default function Home() {
                                     </span>
                                     <span className="mode-details">
                                         <strong>Specific documents</strong>
-                                        <small>Choose only the files you need</small>
+                                        <small>
+                                            {selectedDocumentIds.length > 0
+                                                ? `${selectedDocumentIds.length} documents selected`
+                                                : "Click to choose documents"}
+                                        </small>
                                     </span>
                                     <span className="mode-radio">
                                         {retrievalMode === "document_specific" ? "✓" : ""}
@@ -1341,50 +1346,90 @@ export default function Home() {
                                 </button>
                             </div>
 
-                            {retrievalMode === "document_specific" && (
-                                <div className="document-picker">
-                                    <div className="document-picker-heading">
-                                        <strong>Select documents</strong>
-                                        <span>{selectedDocumentIds.length} of {documents.length}</span>
-                                    </div>
+                            
 
-                                    {documents.length > 0 ? (
-                                        <div className="document-picker-list">
-                                            {documents.map((document) => (
-                                                <label
-                                                    className={`document-picker-item ${selectedDocumentIds.includes(document.id)
-                                                        ? "selected"
-                                                        : ""
-                                                        }`}
-                                                    key={document.id}
-                                                >
-                                                    <input
-                                                        type="checkbox"
-                                                        checked={selectedDocumentIds.includes(document.id)}
-                                                        onChange={() => toggleDocumentSelection(document.id)}
-                                                        disabled={asking || loadingHistory}
-                                                    />
+                            {documentModalOpen && retrievalMode === "document_specific" && (
+                                <div
+                                    className="document-modal-overlay"
+                                    onClick={() => setDocumentModalOpen(false)}
+                                >
+                                    <div
+                                        className="document-modal"
+                                        role="dialog"
+                                        aria-modal="true"
+                                        aria-labelledby="document-modal-title"
+                                        onClick={(event) => event.stopPropagation()}
+                                    >
+                                        <div className="document-modal-header">
+                                            <div>
+                                                <h3 id="document-modal-title">Select Documents</h3>
+                                                <p>Choose which documents NEXORA should search.</p>
+                                            </div>
 
-                                                    <span className="document-picker-icon">PDF</span>
-
-                                                    <span className="document-picker-info">
-                                                        <strong>{document.filename}</strong>
-                                                        <small>
-                                                            {document.pages.length} pages · {document.chunks_count} chunks
-                                                        </small>
-                                                    </span>
-
-                                                    <span className="document-check">
-                                                        {selectedDocumentIds.includes(document.id) ? "✓" : ""}
-                                                    </span>
-                                                </label>
-                                            ))}
+                                            <button
+                                                type="button"
+                                                className="document-modal-close"
+                                                onClick={() => setDocumentModalOpen(false)}
+                                                aria-label="Close"
+                                            >
+                                                ×
+                                            </button>
                                         </div>
-                                    ) : (
-                                        <p className="document-picker-empty">
-                                            No documents uploaded yet. Upload a PDF to get started.
-                                        </p>
-                                    )}
+
+                                        <div className="document-modal-count">
+                                            {selectedDocumentIds.length} of {documents.length} selected
+                                        </div>
+
+                                        {documents.length > 0 ? (
+                                            <div className="document-modal-list">
+                                                {documents.map((document) => (
+                                                    <label
+                                                        className={`document-picker-item ${selectedDocumentIds.includes(document.id)
+                                                            ? "selected"
+                                                            : ""
+                                                            }`}
+                                                        key={document.id}
+                                                    >
+                                                        <input
+                                                            type="checkbox"
+                                                            checked={selectedDocumentIds.includes(document.id)}
+                                                            onChange={() => toggleDocumentSelection(document.id)}
+                                                            disabled={asking || loadingHistory}
+                                                        />
+
+                                                        <span className="document-picker-icon">
+                                                            <FileText size={18} strokeWidth={1.8} />
+                                                        </span>
+
+                                                        <span className="document-picker-info">
+                                                            <strong>{document.filename}</strong>
+                                                            <small>
+                                                                {document.pages.length} pages · {document.chunks_count} chunks
+                                                            </small>
+                                                        </span>
+
+                                                        <span className="document-check">
+                                                            {selectedDocumentIds.includes(document.id) ? "✓" : ""}
+                                                        </span>
+                                                    </label>
+                                                ))}
+                                            </div>
+                                        ) : (
+                                            <p className="document-picker-empty">
+                                                No documents uploaded yet. Upload a PDF to get started.
+                                            </p>
+                                        )}
+
+                                        <div className="document-modal-footer">
+                                            <button
+                                                type="button"
+                                                className="document-modal-apply"
+                                                onClick={() => setDocumentModalOpen(false)}
+                                            >
+                                                Apply Selection
+                                            </button>
+                                        </div>
+                                    </div>
                                 </div>
                             )}
                         </div>
@@ -1463,7 +1508,7 @@ export default function Home() {
 
                                     {message.role === "assistant" && (
                                         <div className="assistant-avatar">
-                                            ✳
+                                            <Sparkles size={20} strokeWidth={1.8} />
                                         </div>
                                     )}
 
@@ -1472,7 +1517,7 @@ export default function Home() {
                                         <strong>
                                             {message.role === "user"
                                                 ? "You"
-                                                : "RAG Assistant"}
+                                                : "NEXORA"}
                                         </strong>
 
                                         <div className="answer-content">
@@ -1627,11 +1672,6 @@ export default function Home() {
                                 {asking ? "..." : "↑"}
                             </button>
                         </form>
-
-
-                        <p className="privacy-note">
-                            Answers are grounded in retrieved document passages.
-                        </p>
 
                         {queryError && (
                             <div
